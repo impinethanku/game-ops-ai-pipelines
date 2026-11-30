@@ -13,7 +13,7 @@ import csv, json, re
 from measure import ROOT
 
 MODELS = {"google_gemma-4-12b-qat": "Gemma", "openai_gpt-oss-20b": "gpt-oss", "qwen3-14b": "Qwen",
-          "claude-haiku-5-5": "Haiku 5.5", "gemini-3.5-flash-lite": "Gemini Flash-Lite"}
+          "claude-haiku-5-5": "Haiku 5.5", "gemini-3.5-flash-lite": "Gemini Flash-Lite", "raon-1-mini": "Raon-1 mini"}
 SUFFIX = {"몬헌 틀": "_mhw", "공지체 틀": "_mhw_notice"}
 JUDGE = ROOT / "results" / "alias_judgments.tsv"
 OVERRIDE = ROOT / "results" / "score_overrides.tsv"  # 부분 일치로 정답이 됐지만 사람이 오답으로 판정한 문장
