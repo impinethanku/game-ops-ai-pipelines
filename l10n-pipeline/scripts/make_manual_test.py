@@ -9,7 +9,7 @@ import plant_errors as pe
 
 import sys
 if (ROOT / "out" / "manual_test.html").exists() and "--force" not in sys.argv:
-    sys.exit("out/manual_test.html이 이미 있음. 사용자에게 보낸 시험지와 정답이 어긋나므로 덮어쓰지 않음(--force로만).")
+    sys.exit("out/manual_test.html이 이미 있음. 이미 나눠 준 시험지와 정답이 어긋나므로 덮어쓰지 않음(--force로만).")
 G = load_glossary()
 rnd = random.Random(11)
 items = []
@@ -53,7 +53,7 @@ textarea{{width:100%;height:70px}}</style>
 <div id=bar><span id=t>00:00.0</span> <button id=s>시작</button><button id=e>끝(멈춤)</button><button id=c>결과 만들기</button></div>
 <h2>수작업 검수 시험지 (15문장)</h2>
 <p><b>할 일</b>: 아래 용어표와 영어 원문을 기준으로, 각 번역 줄에서 <b>용어 표기, 숫자·날짜·시각, 확률 합계 100%, 비었거나 다른 언어가 들어감, 글자 수 한도 초과, [[T1]] 같은 자리표시자 잔존</b>을 찾고 문제가 있는 줄에 체크하세요. 일본어는 글자를 용어표와 대조하는 정도만 합니다(뜻 검증 아님). 한 문장에 문제가 없을 수도, 여러 개일 수도 있습니다. 번역의 자연스러움은 보지 않습니다.</p>
-<p>순서: 시작을 누르고 → 끝까지 검수 → 끝(멈춤) → 결과 만들기 → 시간과 아래 결과 글을 Claude에게 붙여 주세요. 중간에 멈추지 말고, 검색·도구 없이 눈으로만.</p>
+<p>순서: 시작을 누르고 → 끝까지 검수 → 끝(멈춤) → 결과 만들기 → 시간과 아래 결과 글을 AI 모델에게 붙여 주세요. 중간에 멈추지 말고, 검색·도구 없이 눈으로만.</p>
 <h3>용어표</h3><table><tr><th>EN</th><th>KO</th><th>JA</th><th>ES</th></tr>{gl}</table>
 {''.join(rows)}
 <h3>결과</h3><textarea id=o readonly placeholder="결과 만들기를 누르면 여기에 나옵니다"></textarea>

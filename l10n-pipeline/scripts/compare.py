@@ -29,7 +29,7 @@ def main():
     for m in MODELS:
         r = json.load(open(ROOT / "results" / f"{m}_protected.json", encoding="utf-8"))
         print(f"{m}: ko {rate(r,'ko')}, ja {rate(r,'ja')}, es {rate(r,'es')}")
-    for suf, title in (("mhw", "몬헌 용어(사용자 검수 288개, 몬헌 전용 틀 22개)"),
+    for suf, title in (("mhw", "몬헌 용어(사람 검수 288개, 몬헌 전용 틀 22개)"),
                        ("mhw_notice", "몬헌 용어, 공지체 틀 20개(실제 한국어 공지 구조 참고)")):
       print(f"\n## {title}: baseline 일치 | protected 유지")
       for m in MODELS + list(API_MODELS):

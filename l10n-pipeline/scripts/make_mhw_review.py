@@ -1,6 +1,6 @@
-"""몬헌 용어 EN·KO 검수표(사용자가 확인). glossary/mhw_poedb_terms.csv의 monster+item만(소재는 나중).
-이미 사용자가 확정한 6개(glossary/몬헌_기입용.csv)는 표시만 하고 체크 대상에서 뺀다.
-결과: out/mhw_review.html. 사용자가 틀린 줄에 고친 한국어를 쓰고 '결과 만들기' → 붙여 주면 반영.
+"""몬헌 용어 EN·KO 검수표(사람이 확인). glossary/mhw_poedb_terms.csv의 monster+item만(소재는 나중).
+이미 사람이 확정한 6개(glossary/몬헌_기입용.csv)는 표시만 하고 체크 대상에서 뺀다.
+결과: out/mhw_review.html. 검수자가 틀린 줄에 고친 한국어를 쓰고 '결과 만들기' → 붙여 주면 반영.
 실행: PYTHONIOENCODING=utf-8 python scripts/make_mhw_review.py
 """
 import csv, html, json

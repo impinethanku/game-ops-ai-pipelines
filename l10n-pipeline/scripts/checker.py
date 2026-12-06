@@ -2,14 +2,15 @@
 입력: 영어 원문 + 언어별 번역(ko/ja/es) + 용어 ID 목록 + 글자 수 한도.
 검사 6종:
   term      용어집 공식명이 번역에 그대로 들어 있는가
-  number    원문 숫자(날짜·시간 포함)가 번역에 같은 개수로 있는가
+  number    숫자 목록 및 확인 가능한 가격·일일 상한의 값이 같은가
   missing   번역이 비었거나 해당 언어 문자가 아닌가
   overflow  글자 수가 한도를 넘는가(Photoshop 글자 영역 수치에서 환산한 값)
   prob      확률 표의 합이 100%인가(원문과 번역 모두)
-  leftover  치환되지 않은 자리표시자([[T1]], {T:id})가 남았는가
+  leftover  치환되지 않았거나 일부 변형된 자리표시자가 남았는가
 사용: from checker import check_notice
 """
-import csv, re
+import csv, re, unicodedata
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,10 +21,64 @@ KANA = re.compile(r"[぀-ヿ]")
 NUM = re.compile(r"\d+(?:[.,]\d+)?")
 ALLOWED_LATIN = {"KST", "UTC", "HP", "ID", "SERVICE"}  # ko/ja 본문에 영어로 남아도 되는 약어
 PROB = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+PLACEHOLDER = re.compile(r"\[\[T\d+\]\]|\{SERVICE\}")
+PLACEHOLDER_LIKE = re.compile(r"\[\s*\[?\s*t\s*[\dOoIl]+\s*\]?\s*\]|\{\s*(?:t\s*:|service\b)[^}]*\}", re.I)
+
+# 숫자가 같은데 가격과 구매 상한이 서로 바뀌는 경우를 해당 표현에서만 판정한다.
+NUMBER_ROLES = {
+    "en": (r"(\d[\d,]*)\s+coins?\b", r"\bup to\s+(\d[\d,]*)\s+per day\b"),
+    "ko": (r"(\d[\d,]*)\s*코인", r"하루\s*최대\s*(\d[\d,]*)\s*개"),
+    "ja": (r"(\d[\d,]*)\s*コイン", r"最大\s*(\d[\d,]*)\s*個"),
+    "es": (r"(\d[\d,]*)\s+monedas?\b", r"\bhasta\s+(\d[\d,]*)\s+al día\b"),
+}
+
+
+def numeric_roles(text, lang):
+    roles = []
+    for pattern in NUMBER_ROLES[lang]:
+        values = re.findall(pattern, text, re.I)
+        roles.append(nums(values[0]) if len(values) == 1 else None)
+    return roles
+
+
+def placeholders_match(source, text):
+    """같은 정확한 토큰이 원문과 같은 횟수로 나와야 한다."""
+    actual = Counter(PLACEHOLDER.findall(text))
+    remainder = PLACEHOLDER.sub("", text)
+    return actual == Counter(PLACEHOLDER.findall(source)) and not PLACEHOLDER_LIKE.search(
+        unicodedata.normalize("NFKC", remainder)
+    )
+
+
+def term_present(official, text, lang, known_names):
+    """기존의 띄어쓰기 허용을 유지하며 단어 내부와 다른 공식명 내부의 일치를 거른다."""
+    def compact(value):
+        return "".join(unicodedata.normalize("NFC", value).casefold().split())
+
+    def spelling_pattern(name):
+        if lang == "es":
+            # 글자 사이의 띄어쓰기는 허용하되, 이름 전체 양쪽에 단어 경계를 둔다.
+            return r"(?<!\w)" + r"\s*".join(map(re.escape, name)) + r"(?!\w)"
+        return re.escape(name)
+
+    name = compact(official)
+    if not name:
+        return False
+    haystack = unicodedata.normalize("NFC", text).casefold() if lang == "es" else compact(text)
+    matches = list(re.finditer(spelling_pattern(name), haystack))
+    if not matches:
+        return False
+
+    # 한국어 조사와 일본어 연접은 허용하되, 다른 공식명 안쪽의 일치는 제외한다.
+    longer = {compact(other) for other in known_names if other}
+    blocked = [match.span() for other in longer if other != name and name in other
+               for match in re.finditer(spelling_pattern(other), haystack)]
+    return any(not any(start <= match.start() and match.end() <= end for start, end in blocked)
+               for match in matches)
 
 
 def load_glossary(path=None):
-    """포켓몬(PokéAPI) + 몬헌(사용자 기입, ko 칸 비면 검사 제외) 합본. api_id가 키."""
+    """포켓몬(PokéAPI) + 몬헌(사람이 기입, ko 칸 비면 검사 제외) 합본. api_id가 키."""
     paths = [Path(path)] if path else [ROOT / "glossary" / "pokeapi_terms.csv",
                                        ROOT / "glossary" / "몬헌_기입용.csv",
                                        ROOT / "glossary" / "가상_서비스용어.csv"]
@@ -102,6 +157,7 @@ def check_notice(notice, glossary, limits=None):
     issues = []
     en = notice["en"]
     src_nums = nums(words_to_digits(en))
+    src_roles = numeric_roles(en, "en")
     if notice.get("prob"):
         s = prob_sum(en)
         if s is not None and abs(s - 100) > 1e-6:
@@ -113,11 +169,11 @@ def check_notice(notice, glossary, limits=None):
             continue
         for tid in notice.get("terms", []):
             official = glossary[tid].get(lg, "")
-            if not official:  # 사용자가 아직 기입하지 않은 칸은 검사하지 않음
+            if not official:  # 아직 기입하지 않은 칸은 검사하지 않음
                 continue
-            if official.replace(" ", "") not in text.replace(" ", ""):
+            if not term_present(official, text, lg, (row.get(lg, "") for row in glossary.values())):
                 issues.append({"lang": lg, "kind": "term", "detail": f"{tid}: 공식명 '{official}' 없음"})
-        if re.search(r"\[\[T\d+\]\]|\{T:[^}]+\}", text):
+        if PLACEHOLDER_LIKE.search(unicodedata.normalize("NFKC", text.replace("{SERVICE}", ""))):
             issues.append({"lang": lg, "kind": "leftover", "detail": "자리표시자가 남음"})
         # 일본어는 원문에 없는 "1人/1日/1回/1つ"를 관용적으로 붙인다(Each trainer -> 1人につき). 오탐이라 제외.
         if lg in ("ko", "ja"):  # 번역 안 된 영어 단어(Evening Lake, Hunter Box, 3rd 등). 공식명·허용어는 제외한 뒤 남은 것을 경고
@@ -135,10 +191,15 @@ def check_notice(notice, glossary, limits=None):
         if lg == "ja" and "1" in src_nums:
             tn = nums(ja_dates_times(text))  # 원문에 1이 있으면 그대로 비교
         if tn != src_nums:
-            only_src = [n for n in src_nums if n not in tn]
-            only_tr = [n for n in tn if n not in src_nums]
+            only_src = list((Counter(src_nums) - Counter(tn)).elements())
+            only_tr = list((Counter(tn) - Counter(src_nums)).elements())
             issues.append({"lang": lg, "kind": "number",
                            "detail": f"원문에만 {only_src}, 번역에만 {only_tr}"})
+        elif any(src_roles):
+            translated_roles = numeric_roles(text, lg)
+            if any(a is not None and b is not None and a != b for a, b in zip(src_roles, translated_roles)):
+                issues.append({"lang": lg, "kind": "number",
+                               "detail": "가격 또는 일일 구매 상한에 연결된 숫자가 다름"})
         if notice.get("prob"):
             s = prob_sum(text)
             if s is None or abs(s - 100) > 1e-6:

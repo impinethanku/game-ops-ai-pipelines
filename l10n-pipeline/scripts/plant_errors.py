@@ -1,4 +1,4 @@
-"""실제 번역 결과(notices/translated_<model>.json)에 오류 10개를 심어 검수기 검출률을 잰다. LLM 없음.
+"""실제 번역 결과(notices/translated_<model>.json)에 오류 11개를 심어 검수기 검출률을 잰다. LLM 없음.
 글자 수 한도는 Photoshop 수치가 아직 없어 가정값: es는 영어 길이의 1.3배, ja는 한국어 길이의 1.3배.
 실행: PYTHONIOENCODING=utf-8 python scripts/plant_errors.py [모델파일명]
 """

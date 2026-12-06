@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gemma 형식 실패 대응(2026-11-18 사용자 결정 "설정 늘려 재측정"): 컨텍스트 16384, max_tokens 12000으로 cap2를 정답 v3에 다시 잰다.
+# Gemma 형식 실패 대응(2026-11-18 결정: 설정 늘려 재측정): 컨텍스트 16384, max_tokens 12000으로 cap2를 정답 v3에 다시 잰다.
 # 앞선 max_tokens 4000·컨텍스트 8192 결과(gemma_cap2, gemma_b_cap2)는 그대로 두고 따로 보고한다. 합성 데이터.
 # 사용: nohup bash scripts/run_gemma_long.sh > data/gemma_long_run.log 2>&1 < /dev/null &   (끝나면 data/gemma_long.done)
 cd "$(dirname "$0")/.." || exit 1

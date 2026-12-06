@@ -1,5 +1,5 @@
 #!/bin/bash
-# cap2 재측정(run_cap2.sh)이 끝난 뒤 이어지는 야간 후속 작업. 사용자 답변 없이 돌릴 수 있는 것만. 합성 데이터.
+# cap2 재측정(run_cap2.sh)이 끝난 뒤 이어지는 야간 후속 작업. 사람 확인 없이 돌릴 수 있는 것만. 합성 데이터.
 # 순서(두 LLM 동시 로드 금지): [gpt-oss 로드 상태] 반복 측정 -> [Gemma 로드] 형식 실패 원인 확인, 요약 초안, Gemma 반복 측정 -> 보고서.
 # 사용: nohup bash scripts/run_overnight.sh > data/overnight_run.log 2>&1 < /dev/null &   (끝나면 data/overnight.done, 보고서 data/overnight_report.txt)
 cd "$(dirname "$0")/.." || exit 1

@@ -58,7 +58,7 @@ const t=L.join('\\n')||'(체크 없음)';document.getElementById('res').value=t;
 </script>'''
 (ROOT / "out" / "alias_sheet.html").write_text(page, encoding="utf-8")
 
-# 복사해 붙이기 좋은 글 목록(2026-11-24 사용자 요청). 번호 -> api_id 대응은 alias_list.json에 둔다.
+# 복사해 붙이기 좋은 글 목록. 번호 -> api_id 대응은 alias_list.json에 둔다.
 lines, index = [], []
 for n, (api_id, g) in enumerate(sorted(groups.items(), key=lambda kv: (kv[1]["meta"]["type"], kv[1]["meta"]["official"])), 1):
     m = g["meta"]

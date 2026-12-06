@@ -5,6 +5,7 @@
 """
 import argparse, csv, json, random, re, time, urllib.request
 from pathlib import Path
+from checker import placeholders_match, term_present
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "http://localhost:1234/v1/chat/completions"
@@ -24,8 +25,8 @@ MON_T = [
     "{t} has been added to the new season raid lineup.",
 ]
 
-# 몬헌 측정용(2026-11-18, 사용자 요청): 장르 표현으로 바꾸고 문장 구조·길이·용어 위치를 다양하게.
-# 지역명(Ancient Forest, Rotten Vale)은 사용자가 정한 것. 보호하지 않고 채점에서도 제외(대상 용어만 채점).
+# 몬헌 측정용(2026-11-18): 장르 표현으로 바꾸고 문장 구조·길이·용어 위치를 다양하게.
+# 지역명(Ancient Forest, Rotten Vale)은 고정값. 보호하지 않고 채점에서도 제외(대상 용어만 채점).
 MHW_ITEM_T = [
     "Players can buy a {t} at the provisions shop for 200 zenny.",
     "Each hunter receives one {t} as a login reward.",
@@ -52,7 +53,7 @@ MHW_MON_T = [
     "After the update, {t} will no longer appear in the Rotten Vale.",
     "A stronger {t} will appear in the Ancient Forest from November 20.",
 ]
-# 공지체 틀(2026-11-18, 사용자가 붙여 준 실제 한국어 공지 2건의 구조만 참고해 Claude가 영어로 새로 씀, 문장 복사 없음).
+# 공지체 틀(2026-11-18, 실제 한국어 공지 2건의 구조만 참고해 영어로 새로 씀, 문장 복사 없음).
 # HR 조건, ※ 개방 조건, 두 문장 이상, 게임 고유어(Tempered, Handler, Astera 등)가 섞임. 고유어는 보호·채점 안 함.
 NOTICE_ITEM_T = [
     "HR 100 or above: clearing the arch-tempered quest now rewards {t} x3. ※ The event quest must be cleared first.",
@@ -81,7 +82,7 @@ NOTICE_MON_T = [
 
 
 def load_terms(glossary="pokeapi"):
-    if glossary == "mhw":  # 몬헌: 사용자가 ko를 검수한 몬스터·아이템만, type은 pokemon 자리에 monster
+    if glossary == "mhw":  # 몬헌: 사람이 ko를 검수한 몬스터·아이템만, type은 pokemon 자리에 monster
         with (ROOT / "glossary" / "mhw_poedb_terms.csv").open(encoding="utf-8-sig") as f:
             rows = [r for r in csv.DictReader(f) if "user-verified" in r["note"]]
         for r in rows:
@@ -132,9 +133,10 @@ def parse_json(text):
     if not m:
         return {}
     try:
-        return json.loads(m.group(0))
-    except Exception:
+        data = json.loads(m.group(0))
+    except json.JSONDecodeError:
         return {}
+    return {key: value for key, value in data.items() if isinstance(value, str)}
 
 
 SYS_BASE = ("You translate game announcements. Translate the English sentence into Korean, "
@@ -145,8 +147,14 @@ SYS_PROT = ("You translate game announcements. Translate the English sentence in
             "Reply with only JSON: {\"ko\":\"...\",\"ja\":\"...\",\"es\":\"...\"}.")
 
 
-def norm(s):
-    return re.sub(r"\s+", "", s).lower()
+def score_translation(text, official, lang, names, tagged=None):
+    """공식 표기 일치 또는 자리표시자 보존을 측정한다."""
+    if tagged is not None:
+        kept = placeholders_match(tagged, text)
+        return {"out": text.replace("[[T1]]", official), "official": official,
+                "placeholder_kept": kept, "match": kept}
+    return {"out": text, "official": official, "placeholder_kept": None,
+            "match": term_present(official, text, lang, names)}
 
 
 def main():
@@ -159,6 +167,7 @@ def main():
     a = ap.parse_args()
 
     sents = build_sentences(a.n, glossary=a.glossary, tpl_set=a.tpl)
+    names = {lg: {row[lg] for row in load_terms(a.glossary)} for lg in LANGS}
     res_dir = ROOT / "results"
     res_dir.mkdir(exist_ok=True)
     suffix = ("_mhw" if a.glossary == "mhw" else "") + ("_notice" if a.tpl == "notice" else "")
@@ -179,14 +188,8 @@ def main():
         for lg in LANGS:
             text = tr.get(lg, "")
             official = s["term"][lg]
-            if a.mode == "protected":
-                kept = "[[T1]]" in text
-                final = text.replace("[[T1]]", official)
-                ok = kept
-            else:
-                final, kept = text, None
-                ok = norm(official) in norm(text)
-            rec["langs"][lg] = {"out": final, "official": official, "placeholder_kept": kept, "match": ok}
+            tagged = s["tagged"] if a.mode == "protected" else None
+            rec["langs"][lg] = score_translation(text, official, lg, names[lg], tagged)
         results.append(rec)
         print(s["id"], s["term"]["en"], {lg: rec["langs"][lg]["match"] for lg in LANGS},
               f"{time.time()-t0:.0f}s", flush=True)

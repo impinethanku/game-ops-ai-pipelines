@@ -5,7 +5,7 @@
 """
 import argparse, json, re, time
 from pathlib import Path
-from checker import ROOT, load_glossary, check_notice
+from checker import ROOT, load_glossary, check_notice, placeholders_match
 from measure import chat, parse_json
 from notices import load_notices, render, TAG
 
@@ -45,13 +45,16 @@ def main():
         kept = {}
         for lg in ("ja", "es"):
             text = tr.get(lg, "")
-            kept[lg] = all(f"[[T{i+1}]]" in text for i in range(len(order)))
+            kept[lg] = placeholders_match(src, text)
             for i, tid in enumerate(order):
                 official = g[tid].get(lg) or g[tid]["en"]
                 text = text.replace(f"[[T{i+1}]]", official)
-            tr_final[lg] = text.replace("{SERVICE}", "{SERVICE}")
+            tr_final[lg] = text
         iss = check_notice({"en": render(n["en"], g, "en"), "terms": n["terms"], "tr": tr_final,
                             "prob": n.get("prob")}, g)
+        iss.extend({"lang": lg, "kind": "placeholder",
+                    "detail": "자리표시자의 종류 또는 횟수가 원문과 다름"}
+                   for lg, preserved in kept.items() if not preserved)
         out.append({"id": n["id"], "en": render(n["en"], g, "en"), "terms": n["terms"],
                     "prob": n.get("prob"), "tr": tr_final, "placeholders_kept": kept,
                     "issues": iss, "attempts": attempts})

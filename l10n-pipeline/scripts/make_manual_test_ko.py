@@ -72,7 +72,7 @@ textarea{{width:100%;height:70px}}</style>
 <div id=bar><span id=t>00:00.0</span> <button id=s>시작</button><button id=e>끝(멈춤)</button><button id=c>결과 만들기</button></div>
 <h2>수작업 검수 시험지 2: 영어 원문 vs 한국어 (15문장)</h2>
 <p><b>할 일</b>: 용어표와 영어 원문을 기준으로 한국어 줄에서 <b>용어 표기(용어표와 다름), 숫자·날짜·시각, 확률 합계 100%, 번역 안 된 영어, [[T1]] 같은 자리표시자, 글자 수 한도({KO_LIMIT}자) 초과</b>를 찾고 문제가 있으면 체크하세요. 한 문장에 문제가 없을 수도 있습니다. 문장의 자연스러움은 보지 않습니다.</p>
-<p>순서: 시작 → 끝까지 검수 → 끝(멈춤) → 결과 만들기 → 결과 글을 Claude에게 붙여 주세요. 중간에 멈추지 말고, 검색·도구 없이 눈으로만.</p>
+<p>순서: 시작 → 끝까지 검수 → 끝(멈춤) → 결과 만들기 → 결과 글을 AI 모델에게 붙여 주세요. 중간에 멈추지 말고, 검색·도구 없이 눈으로만.</p>
 <h3>용어표</h3><table><tr><th>EN</th><th>KO</th></tr>{gl}</table>
 {''.join(rows)}
 <h3>결과</h3><textarea id=o readonly placeholder="결과 만들기를 누르면 여기에 나옵니다"></textarea>

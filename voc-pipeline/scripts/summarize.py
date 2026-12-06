@@ -1,10 +1,10 @@
 """6단계: 담당 조직 전달용 요약 초안. 합성 데이터. LM Studio에 Gemma가 로드돼 있어야 한다.
-역할 분담(02 6단계 설계, Claude 초안): 숫자·시각·건수·담당 조직·급증 규칙 충족 여부는 **규칙이 계산해 머리말로 붙이고**, AI(Gemma)는 본문 세 문장(무슨 일, 유저 반응, 요청된 조치)만 쓴다.
-AI 본문에 글에 없는 숫자가 들어가면 규칙이 표시한다(근거 확인). 사람이 고친 내용은 사용자가 나중에 `사용자 수정` 칸에 적는다.
+역할 분담: 숫자·시각·건수·담당 조직·급증 규칙 충족 여부는 **규칙이 계산해 머리말로 붙이고**, AI(Gemma)는 본문 세 문장(무슨 일, 유저 반응, 요청된 조치)만 쓴다.
+AI 본문에 글에 없는 숫자가 들어가면 규칙이 표시한다(근거 확인). 사람이 고친 내용은 나중에 `사용자 수정` 칸에 적는다.
 대상(Set A): 정답 주제 6개(급증·결제 누락·매칭 밸런스·확률·채팅 욕설·제안)와 **클러스터링 결과의 섞인 큰 클러스터 1개**(나쁜 클러스터에 요약을 붙이면 어떻게 되는지 보려고).
 사용: python scripts/summarize.py    결과 data/summary_drafts.csv, data/summary_drafts.md
 머리말만 다시 계산: VOC_REUSE=1 python scripts/summarize.py  (LLM 호출 없이 기존 csv의 AI 본문과 사용자 수정 칸을 그대로 쓰고 머리말·근거 확인만 새로 계산)
-주제 혼재 규칙(2026-11-18 사용자 결정): 머리말에 카테고리 분포를 적고, 다수 카테고리 비율이 절반 미만이면 담당 조직을 하나로 찍지 않고 "주제 혼재, 사람이 재분배"로 표시."""
+주제 혼재 규칙(2026-11-18 결정): 머리말에 카테고리 분포를 적고, 다수 카테고리 비율이 절반 미만이면 담당 조직을 하나로 찍지 않고 "주제 혼재, 사람이 재분배"로 표시."""
 import csv, sys, re, os, json, time, urllib.request, pathlib, datetime as dt, collections as C
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT/"scripts")); import detect

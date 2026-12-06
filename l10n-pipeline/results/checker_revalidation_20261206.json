@@ -1,0 +1,793 @@
+{
+  "scope": "Offline rule recheck of archived translations. Recorded counts come directly from the original match fields. Historical manual overrides are listed separately. Counts measure term matching or exact placeholder preservation.",
+  "term_runs": {
+    "claude-haiku-5-5_baseline_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 6,
+        "ja": 13,
+        "es": 34
+      },
+      "rechecked_matches": {
+        "ko": 6,
+        "ja": 13,
+        "es": 33
+      },
+      "changed": [
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "claude-haiku-5-5_baseline_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 8,
+        "ja": 13,
+        "es": 39
+      },
+      "rechecked_matches": {
+        "ko": 8,
+        "ja": 13,
+        "es": 39
+      },
+      "changed": []
+    },
+    "claude-haiku-5-5_protected_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "claude-haiku-5-5_protected_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "gemini-3.5-flash-lite_baseline_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 26,
+        "ja": 41,
+        "es": 43
+      },
+      "rechecked_matches": {
+        "ko": 26,
+        "ja": 41,
+        "es": 42
+      },
+      "changed": [
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "gemini-3.5-flash-lite_baseline_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 29,
+        "ja": 38,
+        "es": 49
+      },
+      "rechecked_matches": {
+        "ko": 29,
+        "ja": 37,
+        "es": 47
+      },
+      "changed": [
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 38,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 62,
+          "lang": "ja",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "gemini-3.5-flash-lite_protected_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "gemini-3.5-flash-lite_protected_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "google_gemma-4-12b-qat_baseline.json": {
+      "n": 40,
+      "recorded_matches": {
+        "ko": 7,
+        "ja": 3,
+        "es": 14
+      },
+      "rechecked_matches": {
+        "ko": 7,
+        "ja": 3,
+        "es": 14
+      },
+      "changed": []
+    },
+    "google_gemma-4-12b-qat_baseline_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 6,
+        "ja": 10,
+        "es": 39
+      },
+      "rechecked_matches": {
+        "ko": 6,
+        "ja": 10,
+        "es": 36
+      },
+      "changed": [
+        {
+          "id": 11,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 39,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "google_gemma-4-12b-qat_baseline_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 9,
+        "ja": 9,
+        "es": 38
+      },
+      "rechecked_matches": {
+        "ko": 9,
+        "ja": 9,
+        "es": 35
+      },
+      "changed": [
+        {
+          "id": 11,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 69,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "google_gemma-4-12b-qat_protected.json": {
+      "n": 40,
+      "recorded_matches": {
+        "ko": 40,
+        "ja": 40,
+        "es": 40
+      },
+      "rechecked_matches": {
+        "ko": 40,
+        "ja": 40,
+        "es": 40
+      },
+      "changed": []
+    },
+    "google_gemma-4-12b-qat_protected_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "google_gemma-4-12b-qat_protected_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "openai_gpt-oss-20b_baseline.json": {
+      "n": 40,
+      "recorded_matches": {
+        "ko": 3,
+        "ja": 2,
+        "es": 17
+      },
+      "rechecked_matches": {
+        "ko": 3,
+        "ja": 2,
+        "es": 17
+      },
+      "changed": []
+    },
+    "openai_gpt-oss-20b_baseline_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 4,
+        "ja": 7,
+        "es": 34
+      },
+      "rechecked_matches": {
+        "ko": 4,
+        "ja": 7,
+        "es": 32
+      },
+      "changed": [
+        {
+          "id": 11,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "openai_gpt-oss-20b_baseline_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 5,
+        "ja": 8,
+        "es": 32
+      },
+      "rechecked_matches": {
+        "ko": 5,
+        "ja": 8,
+        "es": 29
+      },
+      "changed": [
+        {
+          "id": 11,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 69,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "openai_gpt-oss-20b_protected.json": {
+      "n": 40,
+      "recorded_matches": {
+        "ko": 40,
+        "ja": 40,
+        "es": 40
+      },
+      "rechecked_matches": {
+        "ko": 40,
+        "ja": 40,
+        "es": 40
+      },
+      "changed": []
+    },
+    "openai_gpt-oss-20b_protected_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "openai_gpt-oss-20b_protected_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 99
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 99
+      },
+      "changed": []
+    },
+    "qwen3-14b_baseline.json": {
+      "n": 40,
+      "recorded_matches": {
+        "ko": 1,
+        "ja": 1,
+        "es": 17
+      },
+      "rechecked_matches": {
+        "ko": 1,
+        "ja": 1,
+        "es": 17
+      },
+      "changed": []
+    },
+    "qwen3-14b_baseline_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 4,
+        "ja": 6,
+        "es": 32
+      },
+      "rechecked_matches": {
+        "ko": 4,
+        "ja": 6,
+        "es": 30
+      },
+      "changed": [
+        {
+          "id": 11,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "qwen3-14b_baseline_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 5,
+        "ja": 8,
+        "es": 34
+      },
+      "rechecked_matches": {
+        "ko": 5,
+        "ja": 8,
+        "es": 32
+      },
+      "changed": [
+        {
+          "id": 11,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "qwen3-14b_protected.json": {
+      "n": 40,
+      "recorded_matches": {
+        "ko": 40,
+        "ja": 40,
+        "es": 40
+      },
+      "rechecked_matches": {
+        "ko": 40,
+        "ja": 40,
+        "es": 40
+      },
+      "changed": []
+    },
+    "qwen3-14b_protected_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "qwen3-14b_protected_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "raon-1-mini_baseline_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 8,
+        "ja": 13,
+        "es": 27
+      },
+      "rechecked_matches": {
+        "ko": 8,
+        "ja": 13,
+        "es": 27
+      },
+      "changed": []
+    },
+    "raon-1-mini_baseline_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 10,
+        "ja": 15,
+        "es": 34
+      },
+      "rechecked_matches": {
+        "ko": 10,
+        "ja": 15,
+        "es": 31
+      },
+      "changed": [
+        {
+          "id": 11,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 25,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        },
+        {
+          "id": 69,
+          "lang": "es",
+          "recorded": true,
+          "rechecked": false
+        }
+      ]
+    },
+    "raon-1-mini_protected_mhw.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    },
+    "raon-1-mini_protected_mhw_notice.json": {
+      "n": 100,
+      "recorded_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "rechecked_matches": {
+        "ko": 100,
+        "ja": 100,
+        "es": 100
+      },
+      "changed": []
+    }
+  },
+  "notice_runs": {
+    "translated_google_gemma-4-12b-qat.json": [
+      {
+        "id": "N1",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N2",
+        "recorded_issues": [
+          "ja:english"
+        ],
+        "rechecked_issues": [
+          "ja:english"
+        ],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N3",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N4",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N5",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      }
+    ],
+    "translated_openai_gpt-oss-20b.json": [
+      {
+        "id": "N1",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N2",
+        "recorded_issues": [
+          "ja:english"
+        ],
+        "rechecked_issues": [
+          "ja:english"
+        ],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N3",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N4",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N5",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      }
+    ],
+    "translated_qwen3-14b.json": [
+      {
+        "id": "N1",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N2",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N3",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N4",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      },
+      {
+        "id": "N5",
+        "recorded_issues": [],
+        "rechecked_issues": [],
+        "recorded_placeholders": {
+          "ja": true,
+          "es": true
+        },
+        "rechecked_placeholders": {
+          "ja": true,
+          "es": true
+        }
+      }
+    ]
+  },
+  "historical_manual_overrides": [
+    {
+      "file": "gemini-3.5-flash-lite_baseline_mhw_notice.json",
+      "id": 62,
+      "lang": "ko",
+      "manual_match": false,
+      "note": "Manual exception: the reported alternative name includes the target string."
+    }
+  ]
+}

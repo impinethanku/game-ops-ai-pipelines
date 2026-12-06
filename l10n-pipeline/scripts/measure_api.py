@@ -13,7 +13,7 @@ import argparse, json, os, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from measure import ROOT, LANGS, SYS_BASE, SYS_PROT, build_sentences, parse_json, norm
+from measure import ROOT, LANGS, SYS_BASE, SYS_PROT, build_sentences, load_terms, parse_json, score_translation
 
 _env = ROOT.parent / "voc-pipeline" / ".env"
 if _env.exists():
@@ -74,6 +74,7 @@ def main():
     ask = make_ask(a.provider, a.model)
     sleep = float(os.environ.get("L10N_API_SLEEP", "0"))
     sents = build_sentences(a.n, glossary=a.glossary, tpl_set=a.tpl)
+    names = {lg: {row[lg] for row in load_terms(a.glossary)} for lg in LANGS}
     suffix = ("_mhw" if a.glossary == "mhw" else "") + ("_notice" if a.tpl == "notice" else "")
     out_path = ROOT / "results" / f"{a.model.replace('/', '_')}_{a.mode}{suffix}.json"
     system = SYS_PROT if a.mode == "protected" else SYS_BASE
@@ -108,13 +109,8 @@ def main():
         for lg in LANGS:
             text = tr.get(lg, "")
             official = s["term"][lg]
-            if a.mode == "protected":
-                kept = "[[T1]]" in text
-                final, ok = text.replace("[[T1]]", official), kept
-            else:
-                final, kept = text, None
-                ok = norm(official) in norm(text)
-            rec["langs"][lg] = {"out": final, "official": official, "placeholder_kept": kept, "match": ok}
+            tagged = s["tagged"] if a.mode == "protected" else None
+            rec["langs"][lg] = score_translation(text, official, lg, names[lg], tagged)
         results.append(rec)
         print(s["id"], s["term"]["en"], {lg: rec["langs"][lg]["match"] for lg in LANGS},
               f"{rec['sec']}s", tin, tout, attempts[-1]["finish"], flush=True)

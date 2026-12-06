@@ -53,7 +53,7 @@
 ---
 
 # Case draft (EN): Term-protected multilingual notice pipeline with automated review
-> Draft (2026-11-18, written by Claude). Confirm or edit before it goes on the site or deck. Only values actually measured in this project; blanks are unmeasured.
+> Only values actually measured in this project; blanks are unmeasured.
 > Nature: personal project. The service is fictional ({SERVICE}). Only text data from Monster Hunter and Pokémon is used (no images or logos, nothing that looks like an official notice).
 
 ## One line

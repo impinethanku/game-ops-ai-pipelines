@@ -1,7 +1,7 @@
 ﻿type,api_id,en,ko,ja,es,note
-monster,mh-kushala-daora,Kushala Daora,크샬다오라,クシャルダオラ,Kushala Daora,"mhw-db monster #34 | ko 사용자 확정, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
-monster,mh-nergigante,Nergigante,네르기간테,ネルギガンテ,Nergigante,"mhw-db monster #38 | ko 사용자 확정, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
-item,mh-mega-potion,Mega Potion,그레이트회복약,回復薬グレート,Megapoción,"mhw-db item #2 | ko 사용자 확정, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
-item,mh-armor-sphere,Armor Sphere,갑옥,鎧玉,Esfera armadura,"mhw-db item #131 | ko 사용자 확정, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
-item,mh-wyvern-gem,Wyvern Gem,용옥,竜玉,Gema de wyvern,"mhw-db item #173 | ko 사용자 확정, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
-item,mh-rathalos-ruby,Rathalos Ruby,화룡의 홍옥,火竜の紅玉,Rubí de Rathalos,"mhw-db item #351 | ko 사용자 확정, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
+monster,mh-kushala-daora,Kushala Daora,크샬다오라,クシャルダオラ,Kushala Daora,"mhw-db monster #34 | ko 사람이 직접 기입, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
+monster,mh-nergigante,Nergigante,네르기간테,ネルギガンテ,Nergigante,"mhw-db monster #38 | ko 사람이 직접 기입, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
+item,mh-mega-potion,Mega Potion,그레이트회복약,回復薬グレート,Megapoción,"mhw-db item #2 | ko 사람이 직접 기입, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
+item,mh-armor-sphere,Armor Sphere,갑옥,鎧玉,Esfera armadura,"mhw-db item #131 | ko 사람이 직접 기입, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
+item,mh-wyvern-gem,Wyvern Gem,용옥,竜玉,Gema de wyvern,"mhw-db item #173 | ko 사람이 직접 기입, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"
+item,mh-rathalos-ruby,Rathalos Ruby,화룡의 홍옥,火竜の紅玉,Rubí de Rathalos,"mhw-db item #351 | ko 사람이 직접 기입, ja/es mhw.poedb.tw 게임 데이터 표(사람 검증 안 함)"

@@ -1,9 +1,10 @@
-"""검수기 자체 테스트: 깨끗한 합성 문장 3개 + 심은 오류 10개 검출률.
+"""검수기 자체 테스트: 깨끗한 합성 문장 3개 + 심은 오류 검출률.
 픽스처는 검수기 동작 확인용 손작성 문장(공지 본문 아님, 일본어는 사람 검증 안 함).
 실행: PYTHONIOENCODING=utf-8 python scripts/test_checker.py
 """
 import copy
-from checker import check_notice, load_glossary
+from checker import check_notice, load_glossary, placeholders_match
+from measure import score_translation
 
 G = load_glossary()
 
@@ -48,6 +49,12 @@ def planted():
     mut("ko 확률 합 100 -> 95(25 -> 20)", "prob", "B", lambda n: n["tr"].__setitem__("ko", n["tr"]["ko"].replace("25%", "20%")))
     mut("es 자리표시자 [[T1]] 잔존", "leftover", "C", lambda n: n["tr"].__setitem__("es", n["tr"]["es"].replace("Poción", "[[T1]]")))
     mut("ko 글자 넘침(60자 초과)", "overflow", "C", lambda n: n["tr"].__setitem__("ko", n["tr"]["ko"] + " 많이 많이 많이 많이 많이 많이 많이 많이 많이 많이 많이"))
+    mut("es 공식명은 더 긴 단어의 일부", "term", "C",
+        lambda n: n["tr"].__setitem__("es", n["tr"]["es"].replace("Poción", "Superpoción")))
+    mut("ko 가격과 일일 한도 교환(숫자 목록은 동일)", "number", "C",
+        lambda n: n["tr"].__setitem__("ko", n["tr"]["ko"].replace("200코인", "5코인").replace("5개", "200개")))
+    mut("es 자리표시자 변조 후 잔존", "leftover", "C",
+        lambda n: n["tr"].__setitem__("es", n["tr"]["es"].replace("Poción", "［［t 1］］")))
     return out
 
 
@@ -66,8 +73,43 @@ def main():
         hit = any(x["kind"] == kind for x in iss)
         caught += hit
         print("검출" if hit else "놓침", "|", kind, "|", desc, "|", [x["kind"] for x in iss])
-    print(f"== 검출 {caught}/{len(cases)}, 오탐 {fp}")
+    tagged = base("A")["en"].replace("Potion", "[[T1]]")
+    token_cases = [
+        ("정상", tagged, True),
+        ("누락", tagged.replace("[[T1]]", ""), False),
+        ("중복", tagged + " [[T1]]", False),
+        ("변조", tagged.replace("[[T1]]", "[[t 1]]"), False),
+        ("다른 토큰 추가", tagged + " [[T2]]", False),
+        ("가짜 토큰 추가", tagged + " ［［T1］］", False),
+    ]
+    passed = 0
+    for label, text, expected in token_cases:
+        score = score_translation(text, "상처약", "ko", (), tagged)
+        hit = score["match"] == expected
+        passed += hit
+        print("통과" if hit else "실패", "| 자리표시자", label)
+    repeated = placeholders_match("[[T1]] {SERVICE} [[T1]]", "{SERVICE} [[T1]] [[T1]]")
+    service_missing = not placeholders_match("[[T1]] {SERVICE}", "[[T1]]")
+    term_cases = [
+        ("ko", "상처약", "상처약+ 3개", ("상처약+",), False),
+        ("ja", "応急薬", "応急薬グレートを5個", ("応急薬グレート",), False),
+        ("es", "Meganutrientes", "Lleva Mega Nutrientes.", (), True),
+        ("es", "Megabomba de barril", "Recibe Mega Bomba de Barril.", (), True),
+        ("es", "Red", "Arch-tempered otorga Net x3.", (), False),
+        ("es", "Helechoflor", "El helecho floral se añadirá.", (), False),
+        ("es", "Hierba", "Recibe 3 hierbas.", (), False),
+        ("es", "Hierba", "Recibe 3 Hierba.", (), True),
+    ]
+    for lang, official, text, names, expected in term_cases:
+        hit = score_translation(text, official, lang, names)["match"] == expected
+        passed += hit
+        print("통과" if hit else "실패", "| 공식명", official, "|", text)
+    passed += sum((repeated, service_missing))
+    total = len(token_cases) + len(term_cases) + 2
+    print(f"== 검출 {caught}/{len(cases)}, 오탐 {fp}, 추가 판정 {passed}/{total}")
+    return int(fp > 0 or caught != len(cases) or passed != total)
+
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

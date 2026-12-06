@@ -1,4 +1,4 @@
-"""Set B 정답 파일: 생성 1차 라벨에 사용자가 확정한 경계 사례 11건을 덮어쓴다(2026-11-17). 전부 합성 데이터.
+"""Set B 정답 파일: 생성 1차 라벨에 사람이 확정한 경계 사례 11건을 덮어쓴다(2026-11-17). 전부 합성 데이터.
 CONFIRMED = id: (category, severity). 나머지 69건은 label_status=generated(미확인)."""
 import csv, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent

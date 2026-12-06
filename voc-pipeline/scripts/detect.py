@@ -3,7 +3,7 @@
   python scripts/detect.py oracle a [N] [W]     # 정답 주제(gold_cluster)로 감지
   python scripts/detect.py pred   a [N] [W]     # data/cluster_<tag>.csv(cluster.py apply 결과)로 감지
   python scripts/detect.py shrink a [N] [W]     # 급증 25건을 k건으로 줄여가며 감지율(정답 주제 기준)
-기본 N=5, W=3 (02_학습기록 6단계, 2026-11-18 사용자 선택)."""
+기본 N=5, W=3 (2026-11-18 정함)."""
 import csv, sys, random, datetime as dt, pathlib, collections as C
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = {"a": "syn_voc_gold.csv", "b": "syn_voc_b_gold.csv"}
