@@ -37,6 +37,7 @@ Models: Gemma 4 12B (QAT), gpt-oss 20B and Qwen3 14B, all quantized and run loca
 - Commercial APIs: Haiku matched the local models. Gemini got 4 to 5 times more Korean names right but still missed over 70%, sometimes swapping in the official name of a different monster or item tier, which a person can easily overlook. The same held on 20 notice-style templates (Gemini ko 28/100, after a person corrected one partial match to a miss, `results/score_overrides.tsv`). Cost for 200 sentences across both conditions: Haiku $0.019, Gemini $0.044.
 - Raon-1 mini: Korean 8/100 (10/100 on notice templates), the best of the local models but far behind Gemini; like the others it spelled out the English sound (Lavasioth became 라바시오스). About 16 s per sentence (about 24 s for notices).
 - Korean review test (15 sentences with 10 planted errors): one person found 8/10 in 193 s; the checker found 10/10 in about 6 ms. The checker only catches errors its rules cover (see Limitations).
+- Checker rule update, kept apart from the numbers above (those are the original measurements): re-judging the 30 saved result files with the stricter rules, with no new LLM calls, first changed 23 verdicts, all in plain-translation files. 8 were new false positives (Spanish names split by a space, which the original measurement accepted). After restoring that tolerance, 15 verdicts differ: 10 Spanish plurals such as "hierbas" for Hierba, 3 where the official name only sits inside another word ("Net"), 1 "helecho floral", 1 Japanese 応急薬グレート (a different glossary entry). No term-protected result changed. Details in [`l10n-pipeline/README.md`](l10n-pipeline/README.md).
 
 **voc-pipeline** (synthetic player feedback; each set is scored only against labels a person confirmed)
 
@@ -69,7 +70,7 @@ cd ../voc-pipeline
 VOC_GOLD=syn_voc_c_gold.csv python scripts/score.py gemma_c_cap2 gptoss_c_cap2
 ```
 
-To measure something new, start LM Studio and run, for example, `python scripts/classify.py google/gemma-4-12b-qat mytag`. Each folder's README and the scripts' docstrings explain the rest. From this repository alone you can re-score the saved results, rebuild the tables, run the checker tests and check the saved embedding clusters; measuring a model needs the model and the server. The 50 real reviews and their predictions are not published, so those results can't be re-scored.
+To measure something new, start LM Studio and run, for example, `python scripts/classify.py google/gemma-4-12b-qat mytag`. Each folder's README and the scripts' docstrings explain the rest. From this repository alone you can re-score the saved results, rebuild the tables, run the checker tests and check the saved embedding clusters; measuring a model needs the model and the server. The 50 real reviews and their predictions are not published, so those results can't be re-scored. The checker re-check above is a saved record (two JSON files and a table in `l10n-pipeline/results/`); no script here regenerates it, and the private experiments and my Korean manual check timings can't be redone either.
 
 ## Failure handling
 

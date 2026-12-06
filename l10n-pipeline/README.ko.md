@@ -49,12 +49,17 @@ KEY_PATH=out/manual_answer_key_ko.json python scripts/score_manual.py "<시험�
 - 몬헌 용어집은 사람이 검수한 288행(`glossary/mhw_poedb_terms.csv`)만 들어 있다. 포켓몬 용어(`fetch_pokeapi.py`)는 저장된 CSV를 바로 쓰고, 다시 받으려면 네트워크가 필요하다.
 - Bash 문법의 `export NAME=value`와 `NAME=value python ...`은 PowerShell에서 `$env:NAME='value'`로 바꿔 쓴다.
 - `score_manual.py`는 먼저 `make_manual_test_ko.py`로 정답 키를 만들거나, 제공된 `out/manual_answer_key_ko.json`을 `KEY_PATH`로 지정한다.
+- 위의 검수기 재확인은 저장된 기록이다. JSON 두 개와 판정 대조표는 들어 있지만 이것을 다시 만드는 스크립트는 없다. 저장된 응답에 `scripts/checker.py`의 `term_present`를 호출하면 용어 확인은 다시 해 볼 수 있고, `test_checker.py`(15건)와 `summarize.py`는 그대로 돌아간다(`summarize.py`는 재확인이 아닌 원래 기록된 일치를 출력한다).
+- 이 저장소로 다시 만들 수 없는 것: VOC 쪽의 비공개 실험과 실제 리뷰 50건, 내가 직접 한 한국어 수작업 시험 시간(193초에 8/10), 새 번역(모델과 서버 필요). 한국어 별명 판정과 점수 보정은 `results/alias_judgments.tsv`와 `results/score_overrides.tsv`로 들어 있다.
 
 ## 검수기가 하는 일과 한계
 `scripts/checker.py`는 번역문에 공식 용어가 들어갔는지(단어 경계와 더 긴 이름 포함), 숫자·날짜·확률과 그것이 붙은 대상(가격, 일일 상한 등)이 원문과 맞는지, 자리표시자가 빠지거나 겹치거나 변조되지 않았는지, 언어 누락과 글자 수를 본다. `test_checker.py`는 정상 문장과 오류 유형(숫자 교환, 부분 일치, 자리표시자 중복·누락·변조 등) 15건을 확인하며, 하나라도 틀리면 종료 코드 1로 끝난다.
 
 - 규칙은 위에 적은 경우만 본다. 일반 문장의 수량과 대상의 관계나 용어집에 없는 비슷한 표기까지 모두 판정하지는 못한다. 예를 들어 Gemini 공지체의 "응급약"과 "응급약 G"는 새 규칙도 구분하지 못했다(사람이 매긴 28/100과 저장 JSON의 29/100이 다른 이유).
 - 규칙과 심은 오류를 같은 쪽에서 설계했으므로 검출률은 설계한 범위 안의 값이다.
-- 검수기를 고치기 전의 결과는 그대로 두었다. 새 규칙으로 다시 판정한 값은 `results/checker_revalidation_20261206.json`에 따로 있다(바뀐 판정은 baseline 10개 파일에서 23건이고 protected는 0건).
+- 검수기를 고치기 전의 결과는 그대로 두었다. 표와 `results/*_baseline*.json`의 숫자는 원래 값이다. 새 규칙으로 다시 본 판정은 저장된 결과 파일 30개를 따로 다시 확인한 것이고, LLM은 새로 부르지 않았다.
+  - 1차(`results/checker_revalidation_20261206.json`): 바뀐 판정은 23건이고 모두 baseline 파일이다(protected는 0건). 이 중 8건은 새 오탐이었다. 모델이 스페인어 이름을 띄어 쓴 경우("Mega Nutrientes", "Mega Bomba de Barril")인데, 원래 측정은 띄어쓰기를 무시해 일치로 봤다.
+  - 그 띄어쓰기 허용을 되살린 뒤(`results/checker_revalidation_followup_20261206.json`): 원래와 다른 판정은 15건이고 모두 1차 23건 안에 있으며 protected는 0건이다. 10건은 스페인어 복수형(공식명 Hierba에 "hierbas"), 3건은 영어 "Net"이나 "tempered ... Net"처럼 공식명이 다른 단어 안에만 있는 경우, 1건은 끝에 글자가 더 붙은 "helecho floral", 1건은 다른 용어집 항목인 일본어 応急薬グレート이다.
+  - 23건 각각의 이유는 `results/checker_adjudication_20261206.md`에 있다. 복수형은 허용 표기가 없는 공식 표기 기준을 따랐고, 문법상 복수형을 인정할지는 아직 정하지 않았다.
 
 reasoning 모델이라 `max_tokens`가 모자라면 빈 출력이 나온다(실측: 4000에서 일부 빈 출력). 번역은 7000으로 돌린다.
