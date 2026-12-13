@@ -152,6 +152,8 @@ def classify(args, retry, timeout):
             unknown = {row["id"] for row in previous} - {row["id"] for row in rows}
             if unknown:
                 problems.append(f"현재 입력에 없는 기존 ID {len(unknown)}건")
+            if "in_tok" in old_fields:
+                problems.append("상용 API(classify_api.py) 결과 파일이라 이어서 쓸 수 없습니다")
             if any(row.get("run_key") not in (None, "", run_key) for row in previous):
                 problems.append("모델·프롬프트·설정 또는 입력이 기존 실험과 다릅니다")
             if problems:

@@ -18,9 +18,11 @@ LANGS = ["ko", "ja", "es"]
 
 HANGUL = re.compile(r"[가-힣]")
 KANA = re.compile(r"[぀-ヿ]")
-NUM = re.compile(r"\d+(?:[.,]\d+)?")
+KANJI = re.compile(r"[㐀-鿿]")
+THOUSANDS = r"\d{1,3}(?:,\d{3})+(?!\d)"
+NUM = re.compile(THOUSANDS + r"(?:\.\d+)?|\d+(?:[.,]\d+)?")
 ALLOWED_LATIN = {"KST", "UTC", "HP", "ID", "SERVICE"}  # ko/ja 본문에 영어로 남아도 되는 약어
-PROB = re.compile(r"(\d+(?:\.\d+)?)\s*%")
+PROB = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
 PLACEHOLDER = re.compile(r"\[\[T\d+\]\]|\{SERVICE\}")
 PLACEHOLDER_LIKE = re.compile(r"\[\s*\[?\s*t\s*[\dOoIl]+\s*\]?\s*\]|\{\s*(?:t\s*:|service\b)[^}]*\}", re.I)
 
@@ -91,8 +93,8 @@ def load_glossary(path=None):
 
 
 def nums(text):
-    # 천 단위 쉼표 제거(1,000 -> 1000), 소수점은 유지
-    return sorted(re.sub(r",(?=\d{3}\b)", "", n) for n in NUM.findall(text))
+    # 천 단위 쉼표는 제거(1,000,000 -> 1000000)하고 소수 쉼표는 점으로 맞춘다(33,3 -> 33.3).
+    return sorted(n.replace(",", "") if re.match(THOUSANDS, n) else n.replace(",", ".") for n in NUM.findall(text))
 
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -116,19 +118,22 @@ def es_words_to_digits(es):
     for i, m in enumerate(ES_MONTHS, 1):
         es = re.sub(rf"\b{m}\b", str(i), es, flags=re.I)
     es = re.sub(r"\b(primer[oa]?|primero)\b", "1", es, flags=re.I)  # 서수 단어(1st -> primer lugar)
-    for w, d in (("segund[oa]", 2), ("tercer[oa]?", 3), ("cuart[oa]", 4), ("quint[oa]", 5), ("d[eé]cim[oa]", 10)):
-        es = re.sub(rf"\b{w}\b", str(d), es, flags=re.I)
+    # "1 segundo"와 "por segundo"는 서수가 아니라 시간 단위다.
+    for w, d in ((r"(?<!\d\s)(?<!\bpor\s)segund[oa]", 2), ("tercer[oa]?", 3), ("cuart[oa]", 4), ("quint[oa]", 5), ("d[eé]cim[oa]", 10)):
+        es = re.sub(rf"\b(?:{w})\b", str(d), es, flags=re.I)
     es = re.sub(r"\b(duplic\w*|doble|dos veces)\b", "2", es, flags=re.I)
     return re.sub(r"\b(triplic\w*|triple)\b", "3", es, flags=re.I)
 
 
 def ja_dates_times(ja):
-    """일본어의 현지화된 날짜·시각을 원문 형식으로 되돌려 비교한다: 2026年12月3日 -> 2026-12-03, 午前2時 -> 02:00, 午後8時 -> 20:00."""
+    """일본어의 현지화된 날짜·시각을 원문 형식으로 되돌려 비교한다: 2026年12月3日 -> 2026-12-03, 午前2時 -> 02:00, 午前12時 -> 00:00, 午後8時 -> 20:00."""
     ja = re.sub(r"(\d{4})年(\d{1,2})月(\d{1,2})日", lambda m: f"{m[1]}-{int(m[2]):02d}-{int(m[3]):02d} ", ja)
     def t(m):
         h, mi = int(m[2]), int(m[3] or 0)
         if m[1] == "午後" and h < 12:
             h += 12
+        elif m[1] == "午前" and h == 12:
+            h = 0
         return f"{h:02d}:{mi:02d}"
     ja = ja.replace("倍増", "2倍")  # doubled -> 倍増(숫자 없이 '두 배')
     return re.sub(r"(午前|午後)?(\d{1,2})時(?!間)(?:(\d{1,2})分)?", t, ja)
@@ -140,14 +145,15 @@ def lang_ok(lang, text):
     if lang == "ko":
         return bool(HANGUL.search(text))
     if lang == "ja":
-        return bool(KANA.search(text)) and not HANGUL.search(text)
+        # 한자만으로 된 공지(販売期間：2026年12月3日)도 일본어다.
+        return bool(KANA.search(text) or KANJI.search(text)) and not HANGUL.search(text)
     if lang == "es":
         return not (HANGUL.search(text) or KANA.search(text))
     return True
 
 
 def prob_sum(text):
-    vals = [float(x) for x in PROB.findall(text)]
+    vals = [float(x.replace(",", ".")) for x in PROB.findall(text)]
     return round(sum(vals), 4) if vals else None
 
 

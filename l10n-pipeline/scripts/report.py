@@ -19,6 +19,9 @@ def write_report(notices, glossary, limits, out_path):
     parts, total_bad = [], 0
     for n in notices:
         iss = check_notice(n, glossary, limits(n) if callable(limits) else limits)
+        # 치환한 뒤의 글로는 자리표시자가 빠졌는지 알 수 없어, 번역할 때 저장한 결과를 같이 보여 준다.
+        kept = n.get("placeholders_kept") or {}
+        iss += [x for x in n.get("issues", []) if x["kind"] == "placeholder" and kept.get(x["lang"]) is False]
         total_bad += bool(iss)
         rows = [f"<tr><td>{LANG_NAME['en']}</td><td>{html.escape(n['en'])}</td></tr>"]
         for lg in LANGS:

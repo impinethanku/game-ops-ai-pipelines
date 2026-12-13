@@ -3,7 +3,7 @@
 실행: PYTHONIOENCODING=utf-8 python scripts/test_checker.py
 """
 import copy
-from checker import check_notice, load_glossary, placeholders_match
+from checker import check_notice, load_glossary, nums, placeholders_match
 from measure import score_translation
 
 G = load_glossary()
@@ -26,6 +26,16 @@ CLEAN = [
             "es": "Compra Poción por 200 monedas, hasta 5 al día."}},
 ]
 LIMITS = {"ko": 60, "ja": 60, "es": 80}
+
+# 표기만 다른 정상 번역: (설명, 언어, 영어 원문, 번역, 확률 표인가)
+SAME = [
+    ("ja 午前12時 = 00:00", "ja", "Maintenance starts at 00:00.", "午前12時にメンテナンスを開始します。", False),
+    ("ja 午後12時 = 12:00", "ja", "Maintenance starts at 12:00.", "午後12時にメンテナンスを開始します。", False),
+    ("ja 한자만 있는 공지", "ja", "Sale period: 2026-12-03.", "販売期間：2026年12月3日。", False),
+    ("es 소수 쉼표", "es", "Rates: 33.3%, 33.3%, 33.4%.", "Probabilidades: 33,3 %, 33,3 %, 33,4 %.", True),
+    ("es 시간 단위 segundo", "es", "Wait 1 second.", "Espera 1 segundo.", False),
+    ("es 서수 segundo", "es", "Reward for rank 2.", "Recompensa por el segundo lugar.", False),
+]
 
 
 def base(i):
@@ -105,7 +115,14 @@ def main():
         passed += hit
         print("통과" if hit else "실패", "| 공식명", official, "|", text)
     passed += sum((repeated, service_missing))
-    total = len(token_cases) + len(term_cases) + 2
+    for label, lang, en, text, prob in SAME:
+        found = [x for x in check_notice({"en": en, "terms": [], "tr": {lang: text}, "prob": prob}, G) if x["lang"] == lang]
+        passed += not found
+        print("실패" if found else "통과", "| 같은 뜻", label, found or "")
+    grouped = nums("1,000,000") == nums("1000000") and nums("1,000") == nums("1000") != nums("10000")
+    passed += grouped
+    print("통과" if grouped else "실패", "| 천 단위 쉼표")
+    total = len(token_cases) + len(term_cases) + len(SAME) + 3
     print(f"== 검출 {caught}/{len(cases)}, 오탐 {fp}, 추가 판정 {passed}/{total}")
     return int(fp > 0 or caught != len(cases) or passed != total)
 

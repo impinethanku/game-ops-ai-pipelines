@@ -2,6 +2,7 @@
 사용: PYTHONIOENCODING=utf-8 python scripts/compare_cap4.py > data/cap4_compare.md
 Gemma cap2 비교 대상은 같은 설정(16384/12000)으로 잰 gemma_cap2_long, gemma_b_cap2_long, gemma_c_cap2."""
 import csv, pathlib, re
+from classify import completed
 D = pathlib.Path(__file__).resolve().parent.parent / "data"
 SETS = [("B", "syn_voc_b_gold_v3.csv"), ("C", "syn_voc_c_gold.csv"), ("A", "syn_voc_gold_v3.csv")]
 TAGS = {("gemma", "A", "cap2"): "gemma_cap2_long", ("gemma", "B", "cap2"): "gemma_b_cap2_long", ("gemma", "C", "cap2"): "gemma_c_cap2"}
@@ -23,7 +24,7 @@ for s, _ in SETS:
             neu_h = sum(g[r["id"]]["gold_sentiment"] == "neu" and r["pred_sentiment"] == "neu" for r in R)
             nn = sum(g[r["id"]]["gold_sentiment"] == "neu" and r["pred_sentiment"] == "neg" for r in R)
             gn = sum(g[r["id"]]["gold_sentiment"] == "neg" and r["pred_sentiment"] == "neu" for r in R)
-            empty = sum(not r["pred_category"] for r in R)
+            empty = sum(not completed(r) for r in R)
             sec = sum(float(r["sec"]) for r in R) / n
             rows.append(f"| {m} | {s} | {p} | {n} | {hit('category')} | {hit('severity')} | {hit('sentiment')} | {neu_h}/{neu_t} | {gn} | {nn} | {empty} | {sec:.1f} |")
 print("# cap2·cap3·cap4 비교 (2026-11-28, 합성 데이터)\n")
@@ -45,7 +46,7 @@ for m in ("gemma", "gptoss"):
                 t["c"] += r["pred_category"] == x["gold_category"]; t["s"] += r["pred_severity"] == x["gold_severity"]; t["e"] += r["pred_sentiment"] == x["gold_sentiment"]
                 t["nt"] += x["gold_sentiment"] == "neu"; t["nh"] += x["gold_sentiment"] == "neu" and r["pred_sentiment"] == "neu"
                 t["gn"] += x["gold_sentiment"] == "neg" and r["pred_sentiment"] == "neu"; t["nn"] += x["gold_sentiment"] == "neu" and r["pred_sentiment"] == "neg"
-                t["f"] += not r["pred_category"]
+                t["f"] += not completed(r)
         print(f"| {m} | {p} | {t['c']}/{t['n']} | {t['s']}/{t['n']} | {t['e']}/{t['n']} | {t['nh']}/{t['nt']} | {t['gn']} | {t['nn']} | {t['f']} |")
 # 위험 1: 정답 neu인데 neg로 예측한 글 중 장애(정답 BUG)·"실망/아쉽/disappoint" 단어가 있는 글
 print("\n## 위험 1: 장애 제보에 \"실망\"이 섞이면 neu→neg가 늘어나는가\n")

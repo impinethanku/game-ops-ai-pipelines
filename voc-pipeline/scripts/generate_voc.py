@@ -1,7 +1,7 @@
 """spec의 각 행에 맞는 합성 VOC 본문을 LM Studio(gemma)로 생성. 전부 합성.
 사용: python scripts/generate_voc.py [N]   (N이면 앞 N건만 시험)
 출력: data/syn_voc_generated.csv (label_status=generated, is_synthetic=true)"""
-import csv, sys, json, pathlib, urllib.request, re
+import csv, os, sys, json, pathlib, urllib.request, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC, OUT = ROOT/"data"/"syn_voc_spec.csv", ROOT/"data"/"syn_voc_generated.csv"
 MODEL = "google/gemma-4-12b-qat"
@@ -28,9 +28,12 @@ def ask(p):
 rows = list(csv.DictReader(open(SPEC, encoding="utf-8-sig")))
 n = int(sys.argv[1]) if len(sys.argv) > 1 else len(rows)
 cols = ["id","ts","lang","text","gold_category","gold_severity","gold_sentiment","gold_cluster","ambiguous","label_status","is_synthetic"]
-with open(OUT, "w", newline="", encoding="utf-8-sig") as f:
+# 끝까지 만든 뒤에 바꾼다. 중간에 실패하면 기존 파일은 그대로이고, 만든 데까지는 .tmp에 남는다.
+TMP = OUT.with_suffix(".tmp")
+with open(TMP, "w", newline="", encoding="utf-8-sig") as f:
     w = csv.DictWriter(f, fieldnames=cols); w.writeheader()
     for r in rows[:n]:
         t = re.sub(r"\s+", " ", ask(prompt(r)))
         w.writerow({**{k:r[k] for k in cols if k in r}, "text":t, "label_status":"generated", "is_synthetic":"true"})
         f.flush(); print(r["id"], r["gold_category"], r["gold_severity"], "|", t[:70], flush=True)
+os.replace(TMP, OUT)

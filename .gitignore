@@ -3,6 +3,8 @@ __pycache__/
 *.npy
 *.done
 *.log
+*.tmp
+*.lock
 cache/
 out/cards/
 .env

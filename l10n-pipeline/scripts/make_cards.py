@@ -74,8 +74,10 @@ def main():
     (SC / "input.json").write_text(json.dumps(cards, ensure_ascii=True), encoding="utf-8")  # \u 이스케이프(eval용)
     base = str(SC).replace("\\", "/") + "/"
     (SC / "cards.jsx").write_text(JSX.replace("%BASE%", base).replace("%BODY_H%", str(BODY_H)), encoding="utf-8")
+    quote = lambda s: "'" + str(s).replace("'", "''") + "'"
+    # Start-Process는 인수를 공백으로 이어 붙이므로 경로 안쪽에도 큰따옴표가 있어야 한 인수로 전달된다.
     subprocess.run(["powershell", "-NoProfile", "-Command",
-                    f"Start-Process '{PS}' -ArgumentList '-r','{SC / 'cards.jsx'}'"], check=True)
+                    "Start-Process " + quote(PS) + " -ArgumentList '-r'," + quote(f'"{SC / "cards.jsx"}"')], check=True)
     t0 = time.time()
     while not (SC / "done.txt").exists():
         if time.time() - t0 > 420:
