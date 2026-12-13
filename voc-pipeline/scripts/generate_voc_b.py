@@ -1,7 +1,7 @@
 """Set B: spec_b의 각 행에 맞는 합성 VOC 본문을 LM Studio(qwen3-14b)로 생성. 전부 합성.
-사용: python scripts/generate_voc.py [N]   (N이면 앞 N건만 시험)
+사용: python scripts/generate_voc_b.py [N]   (N이면 앞 N건만 시험)
 출력: data/syn_voc_b_generated.csv (label_status=generated, is_synthetic=true)"""
-import csv, sys, json, pathlib, urllib.request, re
+import csv, os, sys, json, pathlib, urllib.request, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC, OUT = ROOT/"data"/"syn_voc_b_spec.csv", ROOT/"data"/"syn_voc_b_generated.csv"
 MODEL = "qwen3-14b"
@@ -43,8 +43,11 @@ if len(sys.argv) > 2 and sys.argv[1] == "--ids":   # 지정한 id만 다시 생�
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(cur)
 else:
     n = int(sys.argv[1]) if len(sys.argv) > 1 else len(rows)
-    with open(OUT, "w", newline="", encoding="utf-8-sig") as f:
+    # 끝까지 만든 뒤에 바꾼다. 중간에 실패하면 기존 파일은 그대로이고, 만든 데까지는 .tmp에 남는다.
+    TMP = OUT.with_suffix(".tmp")
+    with open(TMP, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader()
         for r in rows[:n]:
             row = gen(r); w.writerow(row); f.flush()
             print(r["id"], r["gold_category"], r["gold_severity"], "|", row["text"][:70], flush=True)
+    os.replace(TMP, OUT)

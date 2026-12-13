@@ -2,7 +2,7 @@
 원본 응답은 cache/pokeapi/에 파일로 저장해 재사용한다. 텍스트 데이터만 사용.
 실행: PYTHONIOENCODING=utf-8 python scripts/fetch_pokeapi.py
 """
-import csv, json, sys, time, urllib.request
+import csv, json, os, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -60,16 +60,20 @@ def row(kind, data):
 
 
 def main():
+    failed = []
     item_urls = {}
     for cat in ITEM_CATEGORIES:
         d = get(f"{BASE}/item-category/{cat}", f"cat_{cat}.json")
-        if not d:
+        if not d or not d["items"]:
+            failed.append(cat)
             continue
         for it in d["items"]:
             item_urls[it["name"]] = it["url"]
     print("items:", len(item_urls))
     species_urls = {}
     d = get(f"{BASE}/pokemon-species?limit={SPECIES_LIMIT}", "species_index.json")
+    if not d or not d["results"]:
+        sys.exit("species 목록을 받지 못함: 기존 용어집을 그대로 둔다")
     for s in d["results"]:
         species_urls[s["name"]] = s["url"]
     print("species:", len(species_urls))
@@ -81,10 +85,12 @@ def main():
         kind, n, u = j
         sub = "item" if kind == "item" else "species"
         data = get(u, f"{sub}_{n}.json")
-        return row(kind, data) if data else None
+        return row(kind, data) if data else failed.append(n)
 
     with ThreadPoolExecutor(max_workers=8) as ex:
         rows = [r for r in ex.map(work, jobs) if r]
+    if failed:  # 받은 것은 cache에 남아 다시 실행하면 실패한 것만 요청한다
+        sys.exit(f"요청 실패 {len(failed)}건({', '.join(failed[:10])}): 기존 용어집을 그대로 둔다. 다시 실행하면 실패한 것만 받는다(빈 목록을 받았으면 cache/pokeapi의 해당 파일을 지우고 실행)")
 
     # en/ko/ja/es 모두 있는 행만 측정용으로 사용
     full = [r for r in rows if r["en"] and r["ko"] and r["ja"] and r["es"]]
@@ -95,12 +101,16 @@ def main():
         seen.add(r["en"])
         uniq.append(r)
     full = uniq
+    if not full:
+        sys.exit("네 언어 이름이 모두 있는 행이 없음: 기존 용어집을 그대로 둔다")
     dropped = len(rows) - len(full)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    with OUT.open("w", encoding="utf-8-sig", newline="") as f:
+    temp = OUT.with_suffix(".tmp")
+    with temp.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["type", "api_id", "en", "ko", "ja", "es", "note"])
         w.writeheader()
         w.writerows(full)
+    os.replace(temp, OUT)
     print(f"saved {len(full)} rows (dropped {dropped} with missing language) -> {OUT}")
 
 

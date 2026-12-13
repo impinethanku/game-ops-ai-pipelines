@@ -80,11 +80,22 @@ def main():
     system = SYS_PROT if a.mode == "protected" else SYS_BASE
     # L10N_RESUME=1: 기존 결과에서 모든 시도가 API 오류(error:, 예: 503 과부하)인 문장만 다시 묻는다.
     # 모델이 낸 답(틀린 번역, 형식 실패)은 측정 대상이므로 다시 묻지 않는다.
+    # --n이 바뀌면 같은 id에 다른 문장이 올 수 있어, 용어와 문장까지 같은 기록만 쓴다.
     keep = {}
     if os.environ.get("L10N_RESUME") == "1" and out_path.exists():
         old = json.loads(out_path.read_text(encoding="utf-8"))
-        keep = {r["id"]: r for r in old if not all(x["finish"].startswith("error:") for x in r["attempts"])}
+        now = {s["id"]: (s["term"]["api_id"], s["text"]) for s in sents}
+        keep = {r["id"]: r for r in old if now.get(r["id"]) == (r["api_id"], r["src"])
+                and not all(x["finish"].startswith("error:") for x in r["attempts"])}
     results = []
+
+    def save():
+        done = {r["id"] for r in results}  # 아직 차례가 오지 않은 기존 기록도 같이 저장해 중간에 멈춰도 남긴다
+        rows = results + [keep[s["id"]] for s in sents if s["id"] in keep and s["id"] not in done]
+        temp = out_path.with_suffix(".tmp")
+        temp.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(temp, out_path)
+
     t_all = time.time()
     for s in sents:
         if s["id"] in keep:
@@ -114,10 +125,10 @@ def main():
         results.append(rec)
         print(s["id"], s["term"]["en"], {lg: rec["langs"][lg]["match"] for lg in LANGS},
               f"{rec['sec']}s", tin, tout, attempts[-1]["finish"], flush=True)
-        out_path.write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
+        save()
         if sleep:
             time.sleep(sleep)
-    out_path.write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")  # 이어하기로 건너뛴 뒤쪽 줄까지 저장
+    save()
 
     print("== summary", a.model, a.mode, suffix or "pokeapi", "n=", len(results),
           f"{time.time() - t_all:.0f}s, in {sum(r['in_tok'] for r in results):,} / out {sum(r['out_tok'] for r in results):,} tok")

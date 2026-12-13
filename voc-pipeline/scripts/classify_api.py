@@ -11,6 +11,7 @@
 import csv, json, os, pathlib, re, sys, time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from classify import save_snapshot
 from prompts import build_system
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -76,33 +77,35 @@ def parse(raw):
 rows = list(csv.DictReader(open(GOLD, encoding="utf-8-sig")))
 n = int(sys.argv[4]) if len(sys.argv) > 4 else len(rows)
 # VOC_RESUME=1: 기존 결과 파일에서 API 오류(finish가 error:로 시작, 예: 429 한도)인 글만 다시 묻고 나머지 행은 그대로 둔다.
-# 모델이 낸 형식 실패는 다시 묻지 않는다(측정 대상이므로).
-KEEP = {}
+# 모델이 낸 형식 실패는 다시 묻지 않는다(측정 대상이므로). 다시 묻는 행의 토큰은 앞 시도까지 더한다(비용 계산용).
+# 한 건이 끝날 때마다 기존 행을 포함한 전체를 임시 파일에 쓰고 바꾸므로, 중간에 멈춰도 앞서 받은 답이 남는다.
+FIELDS = ["id", "pred_category", "pred_severity", "pred_sentiment", "sec", "raw",
+          "tries", "needs_review", "in_tok", "out_tok", "finish"]
+DONE = {}
 if os.environ.get("VOC_RESUME") == "1" and OUT.exists():
-    KEEP = {p["id"]: p for p in csv.DictReader(open(OUT, encoding="utf-8-sig")) if not p["finish"].startswith("error:")}
-with open(OUT, "w", newline="", encoding="utf-8-sig") as f:
-    w = csv.DictWriter(f, fieldnames=["id", "pred_category", "pred_severity", "pred_sentiment", "sec", "raw",
-                                      "tries", "needs_review", "in_tok", "out_tok", "finish"])
-    w.writeheader()
-    for r in rows[:n]:
-        if r["id"] in KEEP:
-            w.writerow(KEEP[r["id"]]); continue
-        t0 = time.time(); tries = 0; tin = tout = 0; d, ok, raw, fin = {}, False, "", ""
-        while True:
-            tries += 1
-            try:
-                raw, i, o, fin = ask(r["text"]); tin += i; tout += o
-                d, ok = parse(raw)
-            except Exception as e:  # 네트워크·한도 오류: SDK 재시도 후에도 실패하면 기록하고 다음 시도
-                msg = re.sub(r"\s+", " ", str(e))[:150]  # 오류 코드·메시지 앞부분(원인 확인용, 키는 포함되지 않음)
-                raw, fin = "", f"error:{type(e).__name__}:{getattr(e, 'code', '')}:{msg}"
-                time.sleep(10)
-            if ok or tries > RETRY:
-                break
-        sec = round(time.time() - t0, 2)
-        w.writerow({"id": r["id"], "pred_category": d.get("category", ""), "pred_severity": d.get("severity", ""),
-                    "pred_sentiment": d.get("sentiment", ""), "sec": sec, "raw": re.sub(r"\s+", " ", raw or "")[:200],
-                    "tries": tries, "needs_review": 0 if ok else 1, "in_tok": tin, "out_tok": tout, "finish": fin})
-        f.flush(); print(r["id"], d, sec, tin, tout, fin, flush=True)
-        if SLEEP:
-            time.sleep(SLEEP)
+    DONE = {p["id"]: p for p in csv.DictReader(open(OUT, encoding="utf-8-sig"))}
+for r in rows[:n]:
+    old = DONE.get(r["id"])
+    if old and not old["finish"].startswith("error:"):
+        continue
+    tin, tout = (int(old["in_tok"] or 0), int(old["out_tok"] or 0)) if old else (0, 0)
+    t0 = time.time(); tries = 0; d, ok, raw, fin = {}, False, "", ""
+    while True:
+        tries += 1
+        try:
+            raw, i, o, fin = ask(r["text"]); tin += i; tout += o
+            d, ok = parse(raw)
+        except Exception as e:  # 네트워크·한도 오류: SDK 재시도 후에도 실패하면 기록하고 다음 시도
+            msg = re.sub(r"\s+", " ", str(e))[:150]  # 오류 코드·메시지 앞부분(원인 확인용, 키는 포함되지 않음)
+            raw, fin = "", f"error:{type(e).__name__}:{getattr(e, 'code', '')}:{msg}"
+            time.sleep(10)
+        if ok or tries > RETRY:
+            break
+    sec = round(time.time() - t0, 2)
+    DONE[r["id"]] = {"id": r["id"], "pred_category": d.get("category", ""), "pred_severity": d.get("severity", ""),
+                "pred_sentiment": d.get("sentiment", ""), "sec": sec, "raw": re.sub(r"\s+", " ", raw or "")[:200],
+                "tries": tries, "needs_review": 0 if ok else 1, "in_tok": tin, "out_tok": tout, "finish": fin}
+    save_snapshot(OUT, FIELDS, DONE, rows)
+    print(r["id"], d, sec, tin, tout, fin, flush=True)
+    if SLEEP:
+        time.sleep(SLEEP)

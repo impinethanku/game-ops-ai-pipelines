@@ -4,7 +4,7 @@
 ko는 사람이 검수표(out/mhw_review.html)로 확인한 뒤에만 정답으로 쓴다.
 실행: PYTHONIOENCODING=utf-8 python scripts/fetch_mhw_poedb.py
 """
-import csv, html, re, time, urllib.request
+import csv, html, os, re, sys, time, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,20 +31,26 @@ def names(code, path, kind):
     return out
 
 
-rows = []
+rows, empty = [], []
 for typ, (path, kind) in LISTS.items():
     by = {lg: names(code, path, kind) for lg, code in LANGS.items()}
-    for i, en in by["en"].items():
-        if all(i in by[lg] for lg in LANGS):
-            rows.append({"type": typ, "api_id": f"mhw-{typ}-{i}", "en": en, "ko": by["ko"][i], "ja": by["ja"][i], "es": by["es"][i], "note": "poedb"})
+    shared = [i for i in by["en"] if all(i in by[lg] for lg in LANGS)]
+    if not shared:
+        empty.append(typ)
+    for i in shared:
+        rows.append({"type": typ, "api_id": f"mhw-{typ}-{i}", "en": by["en"][i], "ko": by["ko"][i], "ja": by["ja"][i], "es": by["es"][i], "note": "poedb"})
     print(typ, {lg: len(v) for lg, v in by.items()})
 
+if empty:  # 페이지 구조가 바뀌었거나 잘못 받은 경우. cache/poedb의 해당 페이지를 지우고 다시 받는다
+    sys.exit(f"이름을 찾지 못한 목록: {', '.join(empty)}. 기존 용어집을 그대로 둔다")
 seen, uniq = set(), []
 for r in rows:
     if r["en"].lower() in seen or "?" in r["en"]:
         continue
     seen.add(r["en"].lower()); uniq.append(r)
 out = ROOT / "glossary" / "mhw_poedb_terms.csv"
-with out.open("w", encoding="utf-8", newline="") as f:
+temp = out.with_suffix(".tmp")
+with temp.open("w", encoding="utf-8", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(uniq[0])); w.writeheader(); w.writerows(uniq)
+os.replace(temp, out)
 print("written", out.name, len(uniq))

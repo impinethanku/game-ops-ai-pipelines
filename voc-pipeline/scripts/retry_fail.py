@@ -4,13 +4,11 @@
 pred_<tag>.csv에서 pred_category가 빈 행을 같은 프롬프트(cap2)·같은 설정으로 최대 TRIES번 다시 호출하고 매 호출의 finish_reason과 토큰 수를 남긴다.
 사용: VOC_MAX_TOKENS=12000 python scripts/retry_fail.py <모델> <pred_tag> [pred_tag...]   결과 data/retry_fail.csv"""
 import csv, sys, os, re, json, time, urllib.request, pathlib
+from prompts import build_system
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TRIES = 2
 model, tags = sys.argv[1], sys.argv[2:]
-os.environ["VOC_PROMPT"] = "cap2"; sys.argv = ["classify.py", model, "probe"]
-ns = {"__file__": str(ROOT/"scripts"/"classify.py")}
-exec(open(ROOT/"scripts"/"classify.py", encoding="utf-8").read().split("def ask")[0], ns)
-SYSTEM = ns["SYSTEM"]
+SYSTEM = build_system("cap2")
 MT = int(os.environ.get("VOC_MAX_TOKENS", "12000"))
 gold = {r["id"]: r for f in ("syn_voc_gold_v3.csv", "syn_voc_b_gold_v3.csv") for r in csv.DictReader(open(ROOT/"data"/f, encoding="utf-8-sig"))}
 def call(text):

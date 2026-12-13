@@ -2,6 +2,7 @@
 사용: python scripts/compare_cap3.py   -> 마크다운 표를 stdout으로.
 Gemma cap2 비교 대상은 같은 설정(16384/12000)으로 잰 gemma_cap2_long, gemma_b_cap2_long, gemma_c_cap2."""
 import csv, pathlib, collections
+from classify import completed
 D = pathlib.Path(__file__).resolve().parent.parent / "data"
 SETS = [("B", "syn_voc_b_gold_v3.csv"), ("C", "syn_voc_c_gold.csv"), ("A", "syn_voc_gold_v3.csv")]
 TAGS = {("gemma", "A", "cap2"): "gemma_cap2_long", ("gemma", "B", "cap2"): "gemma_b_cap2_long", ("gemma", "C", "cap2"): "gemma_c_cap2"}
@@ -19,7 +20,7 @@ for s, gf in SETS:
             def hit(k): return sum(r[f"pred_{k}"] == g[r["id"]][f"gold_{k}"] for r in P)
             neu_t = sum(g[r["id"]]["gold_sentiment"] == "neu" for r in P)
             neu_h = sum(g[r["id"]]["gold_sentiment"] == "neu" and r["pred_sentiment"] == "neu" for r in P)
-            empty = sum(not r["pred_category"] for r in P)
+            empty = sum(not completed(r) for r in P)
             fin = sum(r.get("finish") == "length" for r in P) if "finish" in P[0] else "-"
             sec = sum(float(r["sec"]) for r in P) / n
             rows.append(f"| {m} | {s} | {p} | {n} | {hit('category')} | {hit('severity')} | {hit('sentiment')} | {neu_h}/{neu_t} | {empty} | {fin} | {sec:.1f} |")

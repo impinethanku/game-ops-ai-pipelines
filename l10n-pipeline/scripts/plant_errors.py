@@ -8,7 +8,8 @@ from checker import ROOT, load_glossary, check_notice
 from report import write_report
 
 G = load_glossary()
-name = sys.argv[1] if len(sys.argv) > 1 else "translated_google_gemma-4-12b-qat.json"
+# 시험지 생성기가 import할 때는 그쪽 명령줄(--force)을 파일명으로 읽지 않는다.
+name = sys.argv[1] if __name__ == "__main__" and len(sys.argv) > 1 else "translated_google_gemma-4-12b-qat.json"
 CLEAN = json.loads((ROOT / "notices" / name).read_text(encoding="utf-8"))
 KO_LEN = {}
 

@@ -25,7 +25,7 @@ n = len(ids)
 print(f"Set {tag.upper()} n={n}: 둘 다 틀림 {len(both)}, Gemma만 틀림 {len(only_g)}, gpt-oss만 틀림 {len(only_p)}, 둘 다 맞음 {n-len(both)-len(only_g)-len(only_p)}")
 print("\n[오류 방향: 정답→예측]")
 for name, d in [("Gemma", pg), ("gpt-oss", pp)]:
-    c = C.Counter((gold[i]["gold_severity"], d[i]) for i in ids if d.get(i, "") != gold[i]["gold_severity"])
+    c = C.Counter((gold[i]["gold_severity"], d.get(i, "")) for i in ids if d.get(i, "") != gold[i]["gold_severity"])
     print(f"  {name}:", ", ".join(f"{a}→{b or '빈값'} {k}" for (a, b), k in c.most_common()))
 print("\n[주제별 정답 심각도 분포 / 모델 예측 분포(Gemma, gpt-oss)]")
 by = C.defaultdict(list)

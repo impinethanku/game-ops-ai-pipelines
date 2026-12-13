@@ -22,21 +22,20 @@ hit = checked & truth
 miss = truth - checked
 fp = checked - truth
 
-# 검수기 기준(같은 정답 기준: 심은 칸에서 같은 언어 플래그가 났는가 / 정상 칸에서 플래그가 났는가)
+# 검수기 기준(사람과 같은 기준: 심은 칸에서 플래그가 났으면 검출, 정답이 아닌 칸에서 났으면 오탐)
 ck_hit = ck_fp = 0
 for it in key["items"]:
     flagged_langs = {f.split(":")[0] for f in it["checker_flags"]}
-    if it["planted"]:
-        ck_hit += it["planted"]["lang"] in flagged_langs
-    else:
-        ck_fp += len(flagged_langs)
+    answer = {it["planted"]["lang"]} if it["planted"] else set()
+    ck_hit += len(flagged_langs & answer)
+    ck_fp += len(flagged_langs - answer)
 
 print(f"사람: 검출 {len(hit)}/{len(truth)}, 놓침 {len(miss)}, 오탐(정답 아닌 칸 체크) {len(fp)}")
 for no, lg in sorted(miss):
     p = planted[no]; print(f"  놓침: 문장{no} {lg} [{p['kind']}] {p['desc']}")
 for no, lg in sorted(fp):
     print(f"  오탐: 문장{no} {lg}")
-print(f"검수기: 검출 {ck_hit}/{len(truth)}, 정상 문장 오탐 {ck_fp}건")
+print(f"검수기: 검출 {ck_hit}/{len(truth)}, 오탐(정답 아닌 칸) {ck_fp}건")
 if secs is not None:
     ms = key["checker_ms_for_15"]
     print(f"시간: 사람 {secs}초, 검수기 {ms}ms (약 {secs*1000/ms:,.0f}배)")

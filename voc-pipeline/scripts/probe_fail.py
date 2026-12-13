@@ -3,13 +3,10 @@
 max_tokens를 12000으로 올린 호출도 한 번 더 해서 답이 나오는지 본다. (가설: 추론이 max_tokens 4000을 다 써서 답이 끊김)
 사용: python scripts/probe_fail.py <모델> <pred_tag> [pred_tag...]    결과 data/probe_fail.csv (글은 v3 정답 파일 두 개에서 id로 찾는다)"""
 import csv, sys, os, re, json, time, urllib.request, pathlib
+from prompts import build_system
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 model, tags = sys.argv[1], sys.argv[2:]
-# classify.py의 SYSTEM(cap2)을 그대로 가져온다(import하면 실행되므로 앞부분만 exec).
-os.environ["VOC_PROMPT"] = "cap2"; sys.argv = ["classify.py", model, "probe"]
-ns = {"__file__": str(ROOT/"scripts"/"classify.py")}
-exec(open(ROOT/"scripts"/"classify.py", encoding="utf-8").read().split("def ask")[0], ns)
-SYSTEM = ns["SYSTEM"]
+SYSTEM = build_system("cap2")
 gold = {r["id"]: r for f in ("syn_voc_gold_v3.csv", "syn_voc_b_gold_v3.csv") for r in csv.DictReader(open(ROOT/"data"/f, encoding="utf-8-sig"))}
 def call(text, max_tokens):
     body = json.dumps({"model": model, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": text}],
