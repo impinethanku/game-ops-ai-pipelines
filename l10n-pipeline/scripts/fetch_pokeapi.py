@@ -101,6 +101,8 @@ def main():
         seen.add(r["en"])
         uniq.append(r)
     full = uniq
+    if not full:
+        sys.exit("네 언어 이름이 모두 있는 행이 없음: 기존 용어집을 그대로 둔다")
     dropped = len(rows) - len(full)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     temp = OUT.with_suffix(".tmp")

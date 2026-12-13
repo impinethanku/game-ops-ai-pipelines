@@ -34,6 +34,9 @@ SAME = [
     ("ja 한자만 있는 공지", "ja", "Sale period: 2026-12-03.", "販売期間：2026年12月3日。", False),
     ("es 소수 쉼표", "es", "Rates: 33.3%, 33.3%, 33.4%.", "Probabilidades: 33,3 %, 33,3 %, 33,4 %.", True),
     ("es 시간 단위 segundo", "es", "Wait 1 second.", "Espera 1 segundo.", False),
+    ("es 초당 por segundo", "es", "Recover 5 per second.", "Recupera 5 por segundo.", False),
+    ("es 서수 por segunda vez", "es", "Win for the 2nd time.", "Gana por segunda vez.", False),
+    ("es 서수 por segundo lugar", "es", "Reward for 2nd place.", "Recompensa por segundo lugar.", False),
     ("es 서수 segundo", "es", "Reward for rank 2.", "Recompensa por el segundo lugar.", False),
 ]
 

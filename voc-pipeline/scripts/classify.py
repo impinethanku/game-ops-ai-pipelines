@@ -128,19 +128,38 @@ def save_snapshot(path, fields, predictions, rows):
             snapshot.unlink(missing_ok=True)
 
 
-def classify(args, retry, timeout):
+def experiment(model):
+    """입력 글, 요청 설정, 둘을 합친 실험 식별값(run_key)."""
     _, rows = read_csv(gold_path(), ("id", "text"))
     problems = id_errors(rows)
     if problems or not rows:
         raise ValueError(", ".join(problems) or "입력 행이 없습니다")
-    selected = rows if args.n is None else rows[:args.n]
-    config = {"model": args.model, "messages": [
+    config = {"model": model, "messages": [
         {"role": "system", "content": build_system(os.environ.get("VOC_PROMPT"))}],
         "max_tokens": int(os.environ.get("VOC_MAX_TOKENS", "4000")), "temperature": 0}
     if os.environ.get("VOC_SCHEMA") == "1":
         config["response_format"] = SCHEMA
     run_key = hashlib.sha256(json.dumps([config, [(row["id"], row["text"]) for row in rows]],
                                         sort_keys=True).encode()).hexdigest()
+    return rows, config, run_key
+
+
+def conflicts(fields, previous, rows, run_key):
+    """저장된 예측이 이 실험의 것이 아닌 이유. run_key가 없는 옛 파일은 설정을 확인할 수 없어 통과시킨다."""
+    problems = id_errors(previous)
+    unknown = {row["id"] for row in previous} - {row["id"] for row in rows}
+    if unknown:
+        problems.append(f"현재 입력에 없는 기존 ID {len(unknown)}건")
+    if "in_tok" in fields:
+        problems.append("상용 API(classify_api.py) 결과 파일이라 이어서 쓸 수 없습니다")
+    if any(row.get("run_key") not in (None, "", run_key) for row in previous):
+        problems.append("모델·프롬프트·설정 또는 입력이 기존 실험과 다릅니다")
+    return problems
+
+
+def classify(args, retry, timeout):
+    rows, config, run_key = experiment(args.model)
+    selected = rows if args.n is None else rows[:args.n]
     out = ROOT / "data" / f"pred_{args.tag}.csv"
     with output_lock(out):
         fields, predictions = FIELDS, {}
@@ -148,14 +167,7 @@ def classify(args, retry, timeout):
             if os.environ.get("VOC_RESUME") != "1":
                 raise ValueError(f"{out.name}: 기존 결과가 있습니다. 동일 실험이면 VOC_RESUME=1, 새 실험이면 새 태그를 사용하세요")
             old_fields, previous = read_csv(out, ("id", *PRED_FIELDS, "sec", "raw"))
-            problems = id_errors(previous)
-            unknown = {row["id"] for row in previous} - {row["id"] for row in rows}
-            if unknown:
-                problems.append(f"현재 입력에 없는 기존 ID {len(unknown)}건")
-            if "in_tok" in old_fields:
-                problems.append("상용 API(classify_api.py) 결과 파일이라 이어서 쓸 수 없습니다")
-            if any(row.get("run_key") not in (None, "", run_key) for row in previous):
-                problems.append("모델·프롬프트·설정 또는 입력이 기존 실험과 다릅니다")
+            problems = conflicts(old_fields, previous, rows, run_key)
             if problems:
                 raise ValueError(f"{out.name}: {', '.join(problems)}")
             fields = [*old_fields, *(field for field in FIELDS if field not in old_fields)]
