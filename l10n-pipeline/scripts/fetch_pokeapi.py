@@ -64,7 +64,7 @@ def main():
     item_urls = {}
     for cat in ITEM_CATEGORIES:
         d = get(f"{BASE}/item-category/{cat}", f"cat_{cat}.json")
-        if not d:
+        if not d or not d["items"]:
             failed.append(cat)
             continue
         for it in d["items"]:
@@ -72,7 +72,7 @@ def main():
     print("items:", len(item_urls))
     species_urls = {}
     d = get(f"{BASE}/pokemon-species?limit={SPECIES_LIMIT}", "species_index.json")
-    if not d:
+    if not d or not d["results"]:
         sys.exit("species 목록을 받지 못함: 기존 용어집을 그대로 둔다")
     for s in d["results"]:
         species_urls[s["name"]] = s["url"]
@@ -90,7 +90,7 @@ def main():
     with ThreadPoolExecutor(max_workers=8) as ex:
         rows = [r for r in ex.map(work, jobs) if r]
     if failed:  # 받은 것은 cache에 남아 다시 실행하면 실패한 것만 요청한다
-        sys.exit(f"요청 실패 {len(failed)}건({', '.join(failed[:10])}): 기존 용어집을 그대로 둔다. 다시 실행하면 실패한 것만 받는다")
+        sys.exit(f"요청 실패 {len(failed)}건({', '.join(failed[:10])}): 기존 용어집을 그대로 둔다. 다시 실행하면 실패한 것만 받는다(빈 목록을 받았으면 cache/pokeapi의 해당 파일을 지우고 실행)")
 
     # en/ko/ja/es 모두 있는 행만 측정용으로 사용
     full = [r for r in rows if r["en"] and r["ko"] and r["ja"] and r["es"]]

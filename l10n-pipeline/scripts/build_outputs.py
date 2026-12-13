@@ -2,8 +2,8 @@
 실행: PYTHONIOENCODING=utf-8 python scripts/build_outputs.py
 """
 import html, json, re
-from checker import ROOT, load_glossary, check_notice
-from report import write_report
+from checker import ROOT, load_glossary
+from report import review, write_report
 
 G = load_glossary()
 MODELS = [("Gemma 12B", "google_gemma-4-12b-qat", "gemma"), ("gpt-oss 20B", "openai_gpt-oss-20b", "gptoss"), ("Qwen3 14B", "qwen3-14b", "qwen")]
@@ -34,7 +34,7 @@ for label, f, log in MODELS:
     iss = []
     for n in notices:  # 현재 검수기로 재검수
         iss += [f"{n['id'][:2]} {x['lang']}:{x['kind']}" for x in
-                check_notice({"en": n["en"], "terms": n["terms"], "tr": n["tr"], "prob": n.get("prob")}, G, limits_for(n))]
+                review(n, G, limits_for(n))]
     t = GEMMA_SECS if log == "gemma" else secs(log)
     rows_notice.append(f"<tr><td>{label}</td><td>{len(iss)}</td><td>{html.escape(', '.join(iss) or '없음')}</td><td>{t if t is not None else '?'}초</td><td><a href='report_{log}.html'>리포트</a></td></tr>")
     b = json.load(open(ROOT / "results" / f"{f}_baseline.json", encoding="utf-8"))

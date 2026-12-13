@@ -37,6 +37,7 @@ SAME = [
     ("es 초당 por segundo", "es", "Recover 5 per second.", "Recupera 5 por segundo.", False),
     ("es 서수 por segunda vez", "es", "Win for the 2nd time.", "Gana por segunda vez.", False),
     ("es 서수 por segundo lugar", "es", "Reward for 2nd place.", "Recompensa por segundo lugar.", False),
+    ("es 숫자 뒤의 서수", "es", "Receive 1 2nd prize.", "Recibe 1 segundo premio.", False),
     ("es 서수 segundo", "es", "Reward for rank 2.", "Recompensa por el segundo lugar.", False),
 ]
 

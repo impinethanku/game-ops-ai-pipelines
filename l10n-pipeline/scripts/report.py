@@ -15,13 +15,17 @@ td:first-child{width:130px;color:#666;white-space:nowrap}.i{color:#c0392b;font-s
 """
 
 
+def review(n, glossary, limits=None):
+    """현재 검수기 결과에, 번역할 때 저장한 자리표시자 누락을 더한다(치환한 뒤의 글로는 알 수 없다)."""
+    kept = n.get("placeholders_kept") or {}
+    return check_notice(n, glossary, limits) + [
+        x for x in n.get("issues", []) if x["kind"] == "placeholder" and kept.get(x["lang"]) is False]
+
+
 def write_report(notices, glossary, limits, out_path):
     parts, total_bad = [], 0
     for n in notices:
-        iss = check_notice(n, glossary, limits(n) if callable(limits) else limits)
-        # 치환한 뒤의 글로는 자리표시자가 빠졌는지 알 수 없어, 번역할 때 저장한 결과를 같이 보여 준다.
-        kept = n.get("placeholders_kept") or {}
-        iss += [x for x in n.get("issues", []) if x["kind"] == "placeholder" and kept.get(x["lang"]) is False]
+        iss = review(n, glossary, limits(n) if callable(limits) else limits)
         total_bad += bool(iss)
         rows = [f"<tr><td>{LANG_NAME['en']}</td><td>{html.escape(n['en'])}</td></tr>"]
         for lg in LANGS:

@@ -4,14 +4,7 @@ set -eo pipefail
 export PYTHONIOENCODING=utf-8
 
 # 모델을 바꿔 올리므로 배치는 한 번에 하나만 돌린다. 배치가 부른 다른 배치는 같은 잠금을 쓴다.
-if [ -z "$VOC_BATCH" ]; then
-  if ! mkdir data/batch.lock 2>/dev/null; then
-    if kill -0 "$(cat data/batch.lock/pid 2>/dev/null)" 2>/dev/null; then echo "다른 배치가 실행 중이라 시작하지 않음"; exit 1; fi
-  fi
-  echo $$ > data/batch.lock/pid
-  export VOC_BATCH=$$
-  trap 'rm -rf data/batch.lock' EXIT
-fi
+if [ -z "$VOC_BATCH" ]; then exec python scripts/with_lock.py "$BASH" "scripts/$(basename "$0")"; fi
 
 load() {  # 두 LLM을 동시에 올리지 않는다. 사용: load <모델> [lms load 옵션]
   lms unload --all || true

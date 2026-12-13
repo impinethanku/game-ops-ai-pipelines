@@ -119,7 +119,7 @@ def es_words_to_digits(es):
         es = re.sub(rf"\b{m}\b", str(i), es, flags=re.I)
     es = re.sub(r"\b(primer[oa]?|primero)\b", "1", es, flags=re.I)  # 서수 단어(1st -> primer lugar)
     # "1 segundo"와 "por segundo"는 시간 단위라 두고, "por segunda vez"와 "segundo lugar"는 서수로 바꾼다.
-    for w, d in ((r"segunda|segundo(?=\s+lugar)|(?<!\d\s)(?<!\bpor\s)segundo", 2), ("tercer[oa]?", 3), ("cuart[oa]", 4), ("quint[oa]", 5), ("d[eé]cim[oa]", 10)):
+    for w, d in ((r"segunda|segundo(?=\s+(?:lugar|puesto|premio))|(?<!\d\s)(?<!\bpor\s)segundo", 2), ("tercer[oa]?", 3), ("cuart[oa]", 4), ("quint[oa]", 5), ("d[eé]cim[oa]", 10)):
         es = re.sub(rf"\b(?:{w})\b", str(d), es, flags=re.I)
     es = re.sub(r"\b(duplic\w*|doble|dos veces)\b", "2", es, flags=re.I)
     return re.sub(r"\b(triplic\w*|triple)\b", "3", es, flags=re.I)
