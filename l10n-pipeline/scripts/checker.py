@@ -139,16 +139,35 @@ def ja_dates_times(ja):
     return re.sub(r"(午前|午後)?(\d{1,2})時(?!間)(?:(\d{1,2})分)?", t, ja)
 
 
+def ja_kanji(ch):
+    """일본 문자 집합(cp932, JIS X 0213)에 있는 한자인가. 务·时·间 같은 중국 간체자는 없다."""
+    for enc in ("cp932", "euc_jis_2004"):
+        try:
+            ch.encode(enc)
+            return True
+        except UnicodeEncodeError:
+            pass
+    return False
+
+
 def lang_ok(lang, text):
     if not text.strip():
         return False
     if lang == "ko":
         return bool(HANGUL.search(text))
     if lang == "ja":
-        # 한자만으로 된 공지(販売期間：2026年12月3日)도 일본어다.
-        return bool(KANA.search(text) or KANJI.search(text)) and not HANGUL.search(text)
+        if HANGUL.search(text):
+            return False
+        if KANA.search(text):
+            return True
+        # 한자만으로 된 공지(販売期間：2026年12月3日)도 일본어다. 다만 일본 문자 집합에 없는 간체자(服务器维护时间)가 있으면 중국어로 본다.
+        kanji = KANJI.findall(text)
+        return bool(kanji) and all(ja_kanji(c) for c in kanji)
     if lang == "es":
-        return not (HANGUL.search(text) or KANA.search(text))
+        # 게임 이름·고유 명사로 한자가 일부 섞이는 것은 허용하되, 라틴 문자가 한자보다 많아야 스페인어로 본다.
+        if HANGUL.search(text) or KANA.search(text):
+            return False
+        return len(re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ]", text)) > len(KANJI.findall(text))
     return True
 
 

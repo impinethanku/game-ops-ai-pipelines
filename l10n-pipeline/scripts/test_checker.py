@@ -32,6 +32,7 @@ SAME = [
     ("ja 午前12時 = 00:00", "ja", "Maintenance starts at 00:00.", "午前12時にメンテナンスを開始します。", False),
     ("ja 午後12時 = 12:00", "ja", "Maintenance starts at 12:00.", "午後12時にメンテナンスを開始します。", False),
     ("ja 한자만 있는 공지", "ja", "Sale period: 2026-12-03.", "販売期間：2026年12月3日。", False),
+    ("es 고유 명사로 한자 일부", "es", "Play 原神 today.", "Juega a 原神 hoy.", False),
     ("es 소수 쉼표", "es", "Rates: 33.3%, 33.3%, 33.4%.", "Probabilidades: 33,3 %, 33,3 %, 33,4 %.", True),
     ("es 시간 단위 segundo", "es", "Wait 1 second.", "Espera 1 segundo.", False),
     ("es 초당 por segundo", "es", "Recover 5 per second.", "Recupera 5 por segundo.", False),
@@ -60,6 +61,8 @@ def planted():
     mut("ko 가격 200 -> 20", "number", "C", lambda n: n["tr"].__setitem__("ko", n["tr"]["ko"].replace("200", "20")))
     mut("ja 번역 누락(빈 문자열)", "missing", "C", lambda n: n["tr"].__setitem__("ja", ""))
     mut("es 칸에 한국어가 들어감", "missing", "C", lambda n: n["tr"].__setitem__("es", n["tr"]["ko"]))
+    mut("ja 칸에 중국어(간체) 문장이 들어감", "missing", "C", lambda n: n["tr"].__setitem__("ja", "服务器维护时间：2026年12月3日"))
+    mut("es 칸에 한자만 있음", "missing", "C", lambda n: n["tr"].__setitem__("es", "販売期間：2026年12月3日"))
     mut("ko 확률 합 100 -> 95(25 -> 20)", "prob", "B", lambda n: n["tr"].__setitem__("ko", n["tr"]["ko"].replace("25%", "20%")))
     mut("es 자리표시자 [[T1]] 잔존", "leftover", "C", lambda n: n["tr"].__setitem__("es", n["tr"]["es"].replace("Poción", "[[T1]]")))
     mut("ko 글자 넘침(60자 초과)", "overflow", "C", lambda n: n["tr"].__setitem__("ko", n["tr"]["ko"] + " 많이 많이 많이 많이 많이 많이 많이 많이 많이 많이 많이"))
